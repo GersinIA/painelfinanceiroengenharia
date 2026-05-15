@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engenharia — Painel Financeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F2F4F7;--card:#FFF;--ink:#0F2942;--ink2:#3D5773;--ink3:#8896A8;--rule:#E2E8F0;--red:#1E5A8A;--red2:#E8F0F7;--green:#0F7A4A;--green2:#E6F4ED;--gold:#C77F1E;--nav-h:56px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+#login{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .3s}
+.lb{background:#fff;width:380px;max-width:92vw}
+.lb-top{background:var(--ink);padding:32px 36px 24px;border-bottom:4px solid var(--red)}
+.lb-logo{display:flex;align-items:baseline}
+.lb-m{font-family:'Bebas Neue',sans-serif;font-size:48px;color:#fff;line-height:1}
+.lb-c{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--red);line-height:1}
+.lb-title{font-family:'Bebas Neue',sans-serif;font-size:42px;color:#fff;line-height:1;letter-spacing:.06em}
+.lb-eng{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#666;margin-top:4px}
+.lb-body{padding:28px 36px}
+.lb-lbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:6px}
+.lb-body input{width:100%;border:1px solid var(--rule);padding:11px 12px;font-family:inherit;font-size:14px;background:var(--bg);outline:none;margin-bottom:16px}
+.lb-body input:focus{border-color:var(--ink)}
+.lb-btn{width:100%;background:var(--red);color:#fff;border:none;padding:13px;font-family:inherit;font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.lb-btn:hover{background:#164870}
+.lb-err{font-size:11px;color:var(--red);margin-top:10px;display:none}
+#loading{position:fixed;inset:0;background:rgba(26,26,26,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:8888}
+.ld-logo{font-family:'Bebas Neue',sans-serif;font-size:42px;color:#fff;margin-bottom:24px;letter-spacing:.08em}
+.ld-logo span{color:var(--red)}
+.ld-bar{width:280px;height:3px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:12px}
+.ld-fill{height:100%;background:var(--red);width:0%;transition:width .4s ease}
+.ld-txt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#666}
+#app{display:none}
+.hdr{background:var(--ink);height:var(--nav-h);display:flex;align-items:center;padding:0 24px;gap:20px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:baseline;flex-shrink:0}
+.logo-m{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;line-height:1}
+.logo-c{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--red);line-height:1}
+.logo-title{font-family:'Bebas Neue',sans-serif;font-size:24px;color:#fff;line-height:1;letter-spacing:.08em}
+.logo-eng{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:#999;margin-left:6px;align-self:center}
+.nav{display:flex;flex:1;overflow-x:auto}
+.nv{height:var(--nav-h);padding:0 14px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#CCC;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap}
+.nv:hover{color:#FFF;border-bottom-color:rgba(192,57,43,.5)}
+.nv.on{color:#fff;border-bottom-color:var(--red)}
+.hdr-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.hdr-refresh{background:rgba(255,255,255,.08);border:1px solid #666;color:#CCC;padding:5px 12px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:all .15s}
+.hdr-refresh:hover{border-color:var(--red);color:#fff;background:rgba(192,57,43,.2)}
+.hdr-status{font-size:9px;color:#888;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{max-width:1440px;margin:0 auto;padding:20px 16px}
+.view{display:none}.view.on{display:block}
+.fbar{background:#ECEAE6;border:1px solid #C8C4BC;padding:10px 14px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fbar-per{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#555;white-space:nowrap;font-weight:600}
+/* Agrupa label + campo como uma unidade que nunca quebra internamente.
+   O gap normal da fbar separa cada .fitem do próximo elemento. */
+.fitem{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fbtn{padding:5px 12px;border:1px solid var(--rule);background:#fff;font-family:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--ink3);transition:all .12s}
+.fbtn:hover,.fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+select,input[type=text]{border:1px solid var(--rule);padding:5px 8px;font-family:inherit;font-size:12px;background:#fff;color:var(--ink);outline:none;min-width:110px}
+.vsep{width:1px;background:var(--rule);align-self:stretch;margin:0 2px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);padding:16px 14px;border-top:3px solid var(--rule)}
+.kpi.vr{border-top-color:var(--red)}.kpi.vg{border-top-color:var(--green)}.kpi.vb{border-top-color:#3D5773}.kpi.vgold{border-top-color:var(--gold)}
+.kpi-l{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.kpi-v{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;letter-spacing:.02em}
+.kpi-s{font-size:10px;color:var(--ink3);margin-top:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g31{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.mb{margin-bottom:14px}
+.card{background:var(--card);padding:18px}
+.ct{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ct::after{content:'';flex:1;height:1px;background:var(--rule)}
+.fx-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.fx-tbl th{background:var(--ink);color:#fff;padding:9px 12px;text-align:right;font-size:10px;white-space:nowrap;position:sticky;top:0;z-index:3}
+.fx-tbl th:first-child{text-align:left;min-width:260px;position:sticky;left:0;top:0;z-index:4}
+.fx-L0 td{background:#0F2942;color:#fff;padding:10px 12px;font-family:'Bebas Neue',sans-serif;font-size:14px;border:none}
+.fx-L0 td:first-child{position:sticky;left:0;background:#0F2942;z-index:1}
+/* ── DRE COLOR HIERARCHY (espelha o plano de contas) ──
+   Para cada bloco do DRE temos 4 níveis visuais:
+     L1 = GRUPO  (cor escura, fundo cheio + texto branco)
+     L2 = CLASSE (cor média, fundo médio + texto escuro)
+     L3 = CATEG  (cor clara, fundo claro + texto escuro)
+     L4 = SUB    (cor muito clara / neutra + texto cinza)
+   Bloco padrão (genérico) mantém compatibilidade. Variantes:
+     .fx-rec   → Receitas Operacionais       (verde)
+     .fx-ded   → Deduções                    (vermelho)
+     .fx-cus   → Custos de Obra              (vermelho)
+     .fx-adm   → Despesas Operacionais       (vermelho)
+     .fx-nor   → Resultado Não Op (+)        (azul-roxo)
+     .fx-nod   → Resultado Não Op (-)        (roxo)
+*/
+
+/* Padrão (fallback) */
+.fx-L1 td{background:#2C7A54;color:#fff;padding:8px 12px;font-weight:600;font-size:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.fx-L1 td:first-child{position:sticky;left:0;background:#2C7A54;z-index:1}
+.fx-L1.neg td{background:#B03A3A}.fx-L1.neg td:first-child{background:#B03A3A}
+
+.fx-L2 td{background:#E6F4EC;padding:7px 12px;font-weight:600;font-size:11px;color:#1B4D35;border-bottom:1px solid var(--rule)}
+.fx-L2 td:first-child{position:sticky;left:0;background:#E6F4EC;z-index:1}
+.fx-L2.neg td{background:#E8F0F7;color:#9C2B2B}.fx-L2.neg td:first-child{background:#E8F0F7}
+
+.fx-L3 td{background:#FFFFFF;padding:5px 12px;font-size:11px;color:var(--ink2);border-bottom:1px solid var(--rule)}
+.fx-L3 td:first-child{position:sticky;left:0;background:#FFFFFF;z-index:1}
+.fx-L3.neg td{background:#FFF8F8}.fx-L3.neg td:first-child{background:#FFF8F8}
+
+.fx-L4 td{background:#FAFAF8;padding:4px 12px;font-size:10px;color:var(--ink3);border-bottom:1px solid #EEECEA}
+.fx-L4 td:first-child{position:sticky;left:0;background:#FAFAF8;z-index:1}
+.fx-L4.neg td{background:#FFF5F5}.fx-L4.neg td:first-child{background:#FFF5F5}
+
+/* ── Receitas Operacionais (verde do plano de contas) ── */
+.fx-L1.fx-rec td{background:#1F6E43}.fx-L1.fx-rec td:first-child{background:#1F6E43}
+.fx-L2.fx-rec td{background:#D6EFE0;color:#1F6E43}.fx-L2.fx-rec td:first-child{background:#D6EFE0}
+.fx-L3.fx-rec td{background:#EBF7F0;color:#2C7A54}.fx-L3.fx-rec td:first-child{background:#EBF7F0}
+.fx-L4.fx-rec td{background:#F5FBF7;color:#4FAE74}.fx-L4.fx-rec td:first-child{background:#F5FBF7}
+
+/* ── Deduções, Custos, Despesas Op (vermelho do plano de contas) ── */
+.fx-L1.fx-ded td,.fx-L1.fx-cus td,.fx-L1.fx-adm td{background:#9C2B2B}
+.fx-L1.fx-ded td:first-child,.fx-L1.fx-cus td:first-child,.fx-L1.fx-adm td:first-child{background:#9C2B2B}
+
+.fx-L2.fx-ded td,.fx-L2.fx-adm td{background:#FADADA;color:#9C2B2B}
+.fx-L2.fx-ded td:first-child,.fx-L2.fx-adm td:first-child{background:#FADADA}
+.fx-L2.fx-cus td{background:#FCE5E5;color:#9C2B2B}
+.fx-L2.fx-cus td:first-child{background:#FCE5E5}
+
+.fx-L3.fx-ded td,.fx-L3.fx-cus td,.fx-L3.fx-adm td{background:#FDF1F1;color:#C13B3B}
+.fx-L3.fx-ded td:first-child,.fx-L3.fx-cus td:first-child,.fx-L3.fx-adm td:first-child{background:#FDF1F1}
+
+.fx-L4.fx-ded td,.fx-L4.fx-cus td,.fx-L4.fx-adm td{background:#FEF8F8;color:#E07070}
+.fx-L4.fx-ded td:first-child,.fx-L4.fx-cus td:first-child,.fx-L4.fx-adm td:first-child{background:#FEF8F8}
+
+/* ── Resultado Não Operacional — Receitas (AZUL) ── */
+.fx-L1.fx-nor td{background:#1E5BAA}.fx-L1.fx-nor td:first-child{background:#1E5BAA}
+.fx-L2.fx-nor td{background:#D5E3F4;color:#1E5BAA}.fx-L2.fx-nor td:first-child{background:#D5E3F4}
+.fx-L3.fx-nor td{background:#E6EEF8;color:#3D7AC2}.fx-L3.fx-nor td:first-child{background:#E6EEF8}
+.fx-L4.fx-nor td{background:#F2F6FB;color:#6A9AD8}.fx-L4.fx-nor td:first-child{background:#F2F6FB}
+
+/* ── Resultado Não Operacional — Despesas (AMARELO) ── */
+.fx-L1.fx-nod td{background:#B8881A}.fx-L1.fx-nod td:first-child{background:#B8881A}
+.fx-L2.fx-nod td{background:#FCEFC8;color:#8A6610}.fx-L2.fx-nod td:first-child{background:#FCEFC8}
+.fx-L3.fx-nod td{background:#FDF6E0;color:#B8881A}.fx-L3.fx-nod td:first-child{background:#FDF6E0}
+.fx-L4.fx-nod td{background:#FEFAEE;color:#D6A93A}.fx-L4.fx-nod td:first-child{background:#FEFAEE}
+
+.fx-Res td{background:#1B3955;color:#fff;padding:11px 12px;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.5px;border:none;border-top:2px solid #0F2942;border-bottom:2px solid #0F2942}
+.fx-Res td:first-child{position:sticky;left:0;background:#1B3955;z-index:1}
+.fx-Res.final td{background:#0A4A2E;border-top:3px solid #0F2942;border-bottom:3px solid #0F2942;font-size:14px}
+.fx-Res.final td:first-child{background:#0A4A2E}
+.fx-Sub td{background:#4A4A4A;color:#fff;padding:9px 12px;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:.3px;border:none}
+.fx-Sub td:first-child{position:sticky;left:0;background:#4A4A4A;z-index:1}
+.saldo-bar{display:flex;border-top:1px solid var(--rule);margin-top:8px;overflow-x:auto}
+.saldo-bar-item{flex:1;min-width:55px;text-align:center;padding:5px 2px;border-right:1px solid var(--rule)}
+.saldo-bar-item:last-child{border-right:none}
+.saldo-bar-lbl{font-size:9px;color:var(--ink3);letter-spacing:.04em}
+.saldo-bar-val{font-size:10px;font-weight:600;margin-top:2px}
+.prev-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.prev-tbl th{background:var(--ink);color:#fff;padding:9px 12px;text-align:right;font-size:10px;white-space:nowrap;position:sticky;top:0;z-index:3}
+.prev-tbl th:first-child{text-align:left;min-width:160px;position:sticky;left:0;top:0;z-index:4}
+.prev-tbl td{padding:8px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.prev-tbl td:first-child{position:sticky;left:0;z-index:1;font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.prev-rec  td{background:#E6F4ED;color:#0F7A4A}
+.prev-arec td{background:#F0F8F3;color:#2E7D52}
+.prev-pag  td{background:#E8F0F7;color:#1E5A8A}
+.prev-apag td{background:#F0F6FB;color:#164870}
+.prev-sal  td{background:#F2F4F7;color:var(--ink);font-weight:700;font-size:12px}
+.prev-acum td{background:#0F2942;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:14px}
+.prev-acum td:first-child{background:#0F2942}
+.nr{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hier-wrap{max-height:520px;overflow-y:auto}
+.hier-row{display:flex;align-items:center;gap:5px;padding:5px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.hier-row:hover{background:#FAFAF8}
+.htgl{width:15px;height:15px;border:1px solid var(--rule);background:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--ink3)}
+.htgl.open{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hlbl{flex:1;font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hlbl.l0{font-weight:600;color:var(--ink);font-size:13px}
+.hlbl.l1{padding-left:14px;font-weight:500}
+.hlbl.l2{padding-left:28px}.hlbl.l3{padding-left:42px;color:var(--ink3)}
+.hbar-w{width:110px;flex-shrink:0}
+.hbar-t{height:4px;background:var(--rule)}
+.hbar-f{height:100%}
+.hval{width:82px;text-align:right;font-size:12px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.hpct{width:38px;text-align:right;font-size:10px;color:var(--ink3);flex-shrink:0}
+.hch{display:none}.hch.on{display:block}
+.forn-panel{margin-top:14px;background:var(--bg);border:1px solid var(--rule);padding:14px;display:none}
+.forn-panel.on{display:block}
+.forn-title{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.forn-close{cursor:pointer;font-size:11px;color:var(--red);letter-spacing:0;text-transform:none;font-weight:500}
+.cc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.cc-card{background:var(--card);padding:14px;border-left:4px solid var(--rule)}
+.cc-card.l{border-left-color:var(--green)}.cc-card.p{border-left-color:var(--red)}
+.cc-nm{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-sal{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.02em}
+.cc-sal.pos{color:var(--green)}.cc-sal.neg{color:var(--red)}
+.cc-det{display:flex;gap:10px;margin-top:5px;font-size:10px;color:var(--ink3)}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:8px 10px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);border-bottom:2px solid var(--rule);white-space:nowrap}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--rule);color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tfoot td{font-weight:600;color:var(--ink);border-top:2px solid var(--ink);padding:9px 10px}
+.tag{display:inline-block;padding:2px 7px;font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+.tg{background:var(--green2);color:var(--green)}.tr{background:var(--red2);color:var(--red)}
+.pgn{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pgn-btn{padding:4px 9px;border:1px solid var(--rule);background:#fff;font-size:10px;cursor:pointer;font-family:inherit}
+.pgn-btn:hover,.pgn-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pgn-info{font-size:11px;color:var(--ink3)}
+canvas{max-height:240px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.cc-grid{grid-template-columns:repeat(2,1fr)}.g31,.g2{grid-template-columns:1fr}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.main{padding:10px 6px}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lb">
+    <div class="lb-top">
+      <div class="lb-title">ENGENHARIA</div>
+      <div class="lb-eng">Painel Financeiro</div>
+    </div>
+    <div class="lb-body">
+      <label class="lb-lbl">Senha de acesso</label>
+      <input type="password" id="pwd" value="demo" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="lb-btn" onclick="doLogin()">Acessar</button>
+      <div class="lb-err" id="lerr">Senha incorreta</div>
+    </div>
+  </div>
+</div>
+
+<div id="loading">
+  <div class="ld-logo">ENGENHARIA</div>
+  <div class="ld-bar"><div class="ld-fill" id="ld-fill"></div></div>
+  <div class="ld-txt" id="ld-txt">Carregando dados...</div>
+</div>
+
+<div id="app">
+<header class="hdr">
+  <div class="logo"><span class="logo-title">ENGENHARIA</span><span class="logo-eng">Painel Financeiro</span></div>
+  <nav class="nav">
+    <button class="nv on" onclick="goNav('dash',this)">Visão Geral</button>
+    <button class="nv" onclick="goNav('fluxo',this)">Fluxo de Caixa</button>
+    <button class="nv" onclick="goNav('prev',this)">Previsão</button>
+    <button class="nv" onclick="goNav('cc',this)">Centro de Custo</button>
+    <button class="nv" onclick="goNav('desp',this)">Despesas</button>
+    <button class="nv" onclick="goNav('rec',this)">Receitas</button>
+    <button class="nv" onclick="goNav('lanc',this)">Lançamentos</button>
+  </nav>
+  <div class="hdr-right">
+    <span class="hdr-status" id="hdr-status"></span>
+    <button class="hdr-refresh" onclick="reloadData()">&#8635; Atualizar</button>
+  </div>
+</header>
+<div class="main">
+
+<!-- VISÃO GERAL -->
+<div id="v-dash" class="view on">
+  <div class="fbar">
+    <div class="fitem">
+      <span class="fl">Período:</span>
+      <div class="fbar-per" id="per-dash">
+        <button class="fbtn on" onclick="setF('dash','per','todos',this)">Todos</button>
+      </div>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <button class="fbtn on" onclick="setF('dash','ref','pag',this)">Pagamento</button>
+      <button class="fbtn" onclick="setF('dash','ref','venc',this)">Vencimento</button>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Obra:</span>
+      <select id="f-dash-cc" onchange="F.dash.cc=this.value;renderDash()"><option value="">Todas</option></select>
+    </div>
+  </div>
+  <div class="kpis" id="kpis-dash"></div>
+  <div class="g31">
+    <div class="card"><div class="ct">Receitas vs Despesas por Mês</div><canvas id="ch-mensal"></canvas></div>
+    <div class="card"><div class="ct">Grupos de Despesa</div><canvas id="ch-donut"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Despesas — Hierarquia</div><div class="hier-wrap" id="dash-hier"></div></div>
+    <div class="card">
+      <div class="ct">Top Fornecedores</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="fbtn on" id="btn-dash-topforn10"  onclick="F.dash.topForn=10;renderDash()">Top 10</button>
+        <button class="fbtn"    id="btn-dash-topforn50"  onclick="F.dash.topForn=50;renderDash()">Top 50</button>
+        <button class="fbtn"    id="btn-dash-topforn100" onclick="F.dash.topForn=100;renderDash()">Top 100</button>
+        <span class="fl" style="font-size:10px">Fornecedor:</span>
+        <select id="f-dash-forn" onchange="F.dash.forn=this.value;renderDash()" style="max-width:220px;flex:1"><option value="">Todos</option></select>
+      </div>
+      <div id="dash-forn"></div>
+      <div class="forn-panel" id="fp-dash">
+        <div class="forn-title"><span id="fp-dash-title"></span><span class="forn-close" onclick="this.closest('.forn-panel').classList.remove('on')">✕ Fechar</span></div>
+        <div id="fp-dash-content"></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Receitas — Hierarquia</div><div class="hier-wrap" id="dash-rec-hier"></div></div>
+    <div class="card">
+      <div class="ct">Top Clientes</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="fbtn on" id="btn-dash-topcli10"  onclick="F.dash.topCli=10;renderDash()">Top 10</button>
+        <button class="fbtn"    id="btn-dash-topcli50"  onclick="F.dash.topCli=50;renderDash()">Top 50</button>
+        <button class="fbtn"    id="btn-dash-topcli100" onclick="F.dash.topCli=100;renderDash()">Top 100</button>
+        <span class="fl" style="font-size:10px">Cliente:</span>
+        <select id="f-dash-cli" onchange="F.dash.cli=this.value;renderDash()" style="max-width:220px;flex:1"><option value="">Todos</option></select>
+      </div>
+      <div id="dash-rec-forn"></div>
+      <div class="forn-panel" id="fp-dash-rec">
+        <div class="forn-title"><span id="fp-dash-rec-title"></span><span class="forn-close" onclick="this.closest('.forn-panel').classList.remove('on')">✕ Fechar</span></div>
+        <div id="fp-dash-rec-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLUXO DE CAIXA -->
+<div id="v-fluxo" class="view">
+  <div class="fbar">
+    <div class="fitem">
+      <span class="fl">Referência:</span>
+      <button class="fbtn on" onclick="setF('fluxo','ref','pag',this)">Pagamento</button>
+      <button class="fbtn" onclick="setF('fluxo','ref','venc',this)">Vencimento</button>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Ano:</span>
+      <select id="f-fluxo-ano" onchange="F.fluxo.ano=this.value;renderFluxo()"><option value="2026">2026</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Obra:</span>
+      <select id="f-fluxo-cc" onchange="F.fluxo.cc=this.value;renderFluxo()"><option value="">Todas</option></select>
+    </div>
+  </div>
+  <div class="kpis" id="kpis-fluxo"></div>
+  <div class="card mb">
+    <div class="ct">Evolução Mensal — Jan a Dez</div>
+    <canvas id="ch-fluxo" style="max-height:220px"></canvas>
+    <div class="saldo-bar" id="saldo-bar"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Fluxo de Caixa — Demonstração de Resultado <span style="font-size:10px;color:var(--ink3);letter-spacing:0;text-transform:none;margin-left:4px">(clique para expandir cada linha)</span></div>
+    <div style="overflow:auto;max-height:72vh"><table class="fx-tbl" id="fluxo-tbl"></table></div>
+  </div>
+</div>
+
+<!-- CENTRO DE CUSTO -->
+<div id="v-cc" class="view">
+  <div class="fbar">
+    <div class="fitem">
+      <span class="fl">Período:</span>
+      <div class="fbar-per" id="per-cc">
+        <button class="fbtn on" onclick="setF('cc','per','todos',this)">Todos</button>
+      </div>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <button class="fbtn on" onclick="setF('cc','ref','pag',this)">Pagamento</button>
+      <button class="fbtn" onclick="setF('cc','ref','venc',this)">Vencimento</button>
+    </div>
+  </div>
+  <div class="cc-grid" id="cc-cards"></div>
+  <div class="g2">
+    <div class="card"><div class="ct">Resultado por Obra</div><canvas id="ch-cc-bar"></canvas></div>
+    <div class="card"><div class="ct">Distribuição Despesas</div><canvas id="ch-cc-donut"></canvas></div>
+  </div>
+  <div class="card mb"><div class="ct">Detalhamento por Centro de Custo</div>
+    <div style="overflow-x:auto"><table class="tbl" id="cc-tbl" style="min-width:580px"></table></div>
+  </div>
+</div>
+
+<!-- DESPESAS -->
+<div id="v-desp" class="view">
+  <div class="fbar">
+    <div class="fitem">
+      <span class="fl">Período:</span>
+      <div class="fbar-per" id="per-desp">
+        <button class="fbtn on" onclick="setF('desp','per','todos',this)">Todos</button>
+      </div>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <button class="fbtn on" onclick="setF('desp','ref','pag',this)">Pagamento</button>
+      <button class="fbtn" onclick="setF('desp','ref','venc',this)">Vencimento</button>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Obra:</span>
+      <select id="f-desp-cc" onchange="F.desp.cc=this.value;renderDesp()"><option value="">Todas</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Grupo:</span>
+      <select id="f-desp-grp" onchange="F.desp.grp=this.value;renderDesp()"><option value="">Todos</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Fornecedor:</span>
+      <select id="f-desp-forn" onchange="F.desp.forn=this.value;renderDesp()" style="min-width:180px"><option value="">Todos</option></select>
+    </div>
+  </div>
+  <div class="kpis" id="kpis-desp"></div>
+  <div class="g31">
+    <div class="card"><div class="ct">Hierarquia Grupo → Classe → Categ → Sub</div><div class="hier-wrap" id="desp-hier"></div></div>
+    <div class="card">
+      <div class="ct">Top Fornecedores</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap">
+        <button class="fbtn on" id="btn-desp-top10"  onclick="F.desp.topN=10;renderDesp()">Top 10</button>
+        <button class="fbtn"    id="btn-desp-top50"  onclick="F.desp.topN=50;renderDesp()">Top 50</button>
+        <button class="fbtn"    id="btn-desp-top100" onclick="F.desp.topN=100;renderDesp()">Top 100</button>
+      </div>
+      <div id="desp-forn"></div>
+      <div class="forn-panel" id="fp-desp">
+        <div class="forn-title"><span id="fp-desp-title"></span><span class="forn-close" onclick="this.closest('.forn-panel').classList.remove('on')">✕</span></div>
+        <div id="fp-desp-content"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mb"><div class="ct">Evolução por Grupo</div><canvas id="ch-desp-evo" style="max-height:220px"></canvas></div>
+</div>
+
+<!-- RECEITAS -->
+<div id="v-rec" class="view">
+  <div class="fbar">
+    <div class="fitem">
+      <span class="fl">Período:</span>
+      <div class="fbar-per" id="per-rec">
+        <button class="fbtn on" onclick="setF('rec','per','todos',this)">Todos</button>
+      </div>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <button class="fbtn on" onclick="setF('rec','ref','pag',this)">Pagamento</button>
+      <button class="fbtn" onclick="setF('rec','ref','venc',this)">Vencimento</button>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Obra:</span>
+      <select id="f-rec-cc" onchange="F.rec.cc=this.value;renderRec()"><option value="">Todas</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Grupo:</span>
+      <select id="f-rec-grp" onchange="F.rec.grp=this.value;renderRec()"><option value="">Todos</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Cliente:</span>
+      <select id="f-rec-cli" onchange="F.rec.cli=this.value;renderRec()" style="min-width:180px"><option value="">Todos</option></select>
+    </div>
+  </div>
+  <div class="kpis" id="kpis-rec"></div>
+  <div class="g31">
+    <div class="card"><div class="ct">Hierarquia Grupo → Classe → Categ → Sub</div><div class="hier-wrap" id="rec-hier"></div></div>
+    <div class="card">
+      <div class="ct">Top Clientes</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap">
+        <button class="fbtn on" id="btn-rec-top10"  onclick="F.rec.topN=10;renderRec()">Top 10</button>
+        <button class="fbtn"    id="btn-rec-top50"  onclick="F.rec.topN=50;renderRec()">Top 50</button>
+        <button class="fbtn"    id="btn-rec-top100" onclick="F.rec.topN=100;renderRec()">Top 100</button>
+      </div>
+      <div id="rec-forn"></div>
+      <div class="forn-panel" id="fp-rec">
+        <div class="forn-title"><span id="fp-rec-title"></span><span class="forn-close" onclick="this.closest('.forn-panel').classList.remove('on')">✕</span></div>
+        <div id="fp-rec-content"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mb"><div class="ct">Evolução por Grupo</div><canvas id="ch-rec-evo" style="max-height:220px"></canvas></div>
+</div>
+
+<!-- LANÇAMENTOS -->
+<!-- PREVISÃO DE CAIXA -->
+<div id="v-prev" class="view">
+  <div class="fbar">
+    <div class="fitem">
+      <span class="fl">Ano:</span>
+      <select id="f-prev-ano" onchange="F.prev.ano=this.value;renderPrev()"><option value="2026">2026</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Obra:</span>
+      <select id="f-prev-cc" onchange="F.prev.cc=this.value;renderPrev()"><option value="">Todas</option></select>
+    </div>
+  </div>
+  <div class="kpis" id="kpis-prev"></div>
+  <div class="card">
+    <div class="ct">Previsão de Caixa — Jan a Dez <span style="font-size:10px;color:var(--ink3);letter-spacing:0;text-transform:none;margin-left:4px">Saldo acumulado considera valores em aberto de meses anteriores</span></div>
+    <div style="overflow:auto;max-height:75vh"><table class="prev-tbl" id="prev-tbl"></table></div>
+  </div>
+</div>
+
+<!-- LANÇAMENTOS -->
+<div id="v-lanc" class="view">
+  <div class="fbar">
+    <div class="fitem">
+      <span class="fl">Tipo:</span>
+      <button class="fbtn on" onclick="setF('lanc','tipo','todos',this)">Todos</button>
+      <button class="fbtn" onclick="setF('lanc','tipo','SAIDA',this)">Despesas</button>
+      <button class="fbtn" onclick="setF('lanc','tipo','ENTRADA',this)">Receitas</button>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Obra:</span>
+      <select id="f-lanc-cc" onchange="F.lanc.cc=this.value;renderLanc()"><option value="">Todas</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Grupo:</span>
+      <select id="f-lanc-grp" onchange="F.lanc.grp=this.value;renderLanc()"><option value="">Todos</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Fornecedor:</span>
+      <select id="f-lanc-forn" onchange="F.lanc.forn=this.value;renderLanc()"><option value="">Todos</option></select>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Ref. Mês:</span>
+      <button class="fbtn on" onclick="setF('lanc','ref','pag',this)">Pagamento</button>
+      <button class="fbtn" onclick="setF('lanc','ref','venc',this)">Vencimento</button>
+    </div>
+    <div class="vsep"></div>
+    <div class="fitem">
+      <span class="fl">Período:</span>
+      <div class="fbar-per" id="per-lanc"></div>
+    </div>
+    <div class="vsep"></div>
+    <input type="text" id="f-lanc-busca" placeholder="Buscar…" oninput="F.lanc.busca=this.value.toLowerCase();renderLanc()" style="min-width:150px">
+  </div>
+  <div id="lanc-stats" style="font-size:11px;color:var(--ink3);margin-bottom:10px"></div>
+  <div class="card"><table class="tbl" id="lanc-tbl"></table></div>
+  <div class="pgn" id="lanc-pgn"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+// ── CONFIGURAÇÃO ──────────────────────────────────────────────────────
+var SENHA      = "demo";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9FzAQdce0cRXQS2SGfA7vyYabDYizxDL3Xz-tdoBE-7yVOv4gz6b6_Y2jVyXr8sOOAA/exec";
+
+// Paletas de cores para hierarquia
+var PAL_DESP = ["#1E5A8A","#3D7AAF","#6B9BC9","#A8C0D8"];  // azul-petróleo gradiente
+var PAL_REC  = ["#0F7A4A","#2E9D6B","#5DBC8E","#A0D4B8"];  // verde gradiente
+var PAL_GRAF = ["#1E5A8A","#0F7A4A","#C77F1E","#3D7AAF","#2E9D6B","#5C7B99","#8896A8","#B8A47E"];
+
+// ── ESTADO GLOBAL ─────────────────────────────────────────────────────
+var DATA=[], SAIDA=[], ENTRADA=[];
+var CHARTS = {};
+var F = {
+  dash:  {per:"todos", ref:"pag", cc:"", forn:"", cli:"", topForn:10, topCli:10},
+  fluxo: {ref:"pag",  cc:"", ano:""},
+  cc:    {per:"todos", ref:"pag"},
+  desp:  {per:"todos", ref:"pag", cc:"", grp:"", forn:"", topN:10},
+  rec:   {per:"todos", ref:"pag", cc:"", grp:"", cli:"",  topN:10},
+  lanc:  {tipo:"todos", ref:"pag", cc:"", grp:"", forn:"", per:"todos", busca:"", pg:0, sortBy:"pag", sortDir:"desc"},
+  prev:  {cc:"", ano:""}
+};
+var MN = {1:"Jan",2:"Fev",3:"Mar",4:"Abr",5:"Mai",6:"Jun",7:"Jul",8:"Ago",9:"Set",10:"Out",11:"Nov",12:"Dez"};
+
+// ── UTILITÁRIOS ───────────────────────────────────────────────────────
+function FMT(v){
+  return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}).format(v);
+}
+// Formata data para "DD/MM/AAAA" (formato brasileiro)
+// Aceita vários formatos de entrada:
+//   - "2026-01-05" ou "2026-01-05 00:00:00"  (ISO)
+//   - "Fri Mar 27 2026 04:00:00 GMT-0300 ..."  (Date.toString do Apps Script)
+//   - "27/03/2026" (já no formato BR)
+// Retorna travessão (—) se vazio/inválido.
+function FMTDATA(s){
+  if(!s) return "\u2014";
+  s = String(s).trim();
+  if(!s || s === "0" || s.toLowerCase() === "invalid date") return "\u2014";
+
+  // Formato ISO: YYYY-MM-DD
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[3]+"/"+m[2]+"/"+m[1];
+
+  // Formato BR já pronto: DD/MM/YYYY
+  var m2 = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if(m2) return m2[1]+"/"+m2[2]+"/"+m2[3];
+
+  // Date.toString: "Fri Mar 27 2026 04:00:00 GMT-0300 ..."
+  // Tenta parsear com o construtor do Date
+  var dt = new Date(s);
+  if(!isNaN(dt.getTime())){
+    var dd = String(dt.getDate()).padStart(2,"0");
+    var mm = String(dt.getMonth()+1).padStart(2,"0");
+    var yyyy = dt.getFullYear();
+    return dd+"/"+mm+"/"+yyyy;
+  }
+
+  return "\u2014";
+}
+// Parseia data para número comparável (YYYYMMDD). Aceita mesmos formatos acima.
+function DATENUM(s){
+  if(!s) return 0;
+  s = String(s).trim();
+
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return parseInt(m[1]+m[2]+m[3]);
+
+  var m2 = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if(m2) return parseInt(m2[3]+m2[2]+m2[1]);
+
+  var dt = new Date(s);
+  if(!isNaN(dt.getTime())){
+    var dd = String(dt.getDate()).padStart(2,"0");
+    var mm = String(dt.getMonth()+1).padStart(2,"0");
+    var yyyy = dt.getFullYear();
+    return parseInt(yyyy+mm+dd);
+  }
+
+  return 0;
+}
+function PCT(a,b){ return b===0?"—":(a/b*100).toFixed(1)+"%"; }
+// Chave de período baseada em pagamento
+function MKEY(r){
+  return (r.mes_pag && r.ano_pag) ? r.ano_pag+"-"+String(r.mes_pag).padStart(2,"0") : null;
+}
+// Chave de período baseada em vencimento
+function MKEYV(r){
+  return (r.mes_venc && r.ano_venc) ? r.ano_venc+"-"+String(r.mes_venc).padStart(2,"0") : null;
+}
+function MLBL(k){
+  if(!k) return "—";
+  var p=k.split("-");
+  return MN[+p[1]]+"/"+p[0].slice(2);
+}
+function sum(arr){ return arr.reduce(function(s,r){return s+r.valor;},0); }
+function grpBy(arr,k){
+  return arr.reduce(function(m,r){
+    var v=r[k]||"—";
+    m[v]=(m[v]||0)+r.valor;
+    return m;
+  },{});
+}
+function sortD(obj){ return Object.entries(obj).sort(function(a,b){return b[1]-a[1];}); }
+// uniq com Set — O(n) em vez de O(n²)
+function uniq(arr){
+  var seen=new Set();
+  return arr.filter(function(v){ return v && !seen.has(v) && seen.add(v); });
+}
+// Escape HTML para prevenir quebra de layout com nomes especiais
+function escHTML(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+// Filtro por período (pag ou venc)
+function fPer(arr,per,ref){
+  if(per==="todos") return arr;
+  var fn = ref==="venc" ? MKEYV : MKEY;
+  return arr.filter(function(r){ return fn(r)===per; });
+}
+// Filtro por centro de custo
+function fCC(arr,cc){ return cc ? arr.filter(function(r){return r.cc===cc;}) : arr; }
+
+// ── CSV PARSER ────────────────────────────────────────────────────────
+// Divide uma linha CSV respeitando campos com aspas
+function splitLine(line){
+  var res=[],cur="",inQ=false;
+  for(var i=0;i<line.length;i++){
+    var ch=line[i];
+    if(ch==='"'){ inQ=!inQ; }
+    else if(ch===',' && !inQ){ res.push(cur); cur=""; }
+    else{ cur+=ch; }
+  }
+  res.push(cur);
+  return res;
+}
+
+// Converte string de valor para número
+// Apps Script exporta formato EN (1234.56)
+// Sheets às vezes exporta formato BR (1.234,56)
+function parseVal(vs){
+  vs = (vs||"").trim();
+  if(!vs || vs==="-") return 0;
+  // Formato BR: tem vírgula e ponto → 1.234,56
+  if(vs.indexOf(",")!==-1 && vs.indexOf(".")!==-1){
+    return parseFloat(vs.replace(/\./g,"").replace(",",".")) || 0;
+  }
+  // Só vírgula → 1234,56
+  if(vs.indexOf(",")!==-1){
+    return parseFloat(vs.replace(",",".")) || 0;
+  }
+  // Formato EN ou inteiro → 1234.56 ou 1234
+  return parseFloat(vs) || 0;
+}
+
+// Parser genérico para qualquer aba
+// colMap define quais colunas usar para cada campo
+// A função busca o cabeçalho procurando pela coluna-chave (colMap.chave)
+function parseAba(text, colMap, tipoDefault){
+  var lines = text.split("\n");
+  // Encontrar a linha de cabeçalho
+  var hi = -1;
+  for(var i=0; i<Math.min(lines.length,5); i++){
+    if(lines[i].indexOf(colMap.chave) !== -1){ hi=i; break; }
+  }
+  if(hi === -1) return [];
+
+  // Mapear nome de coluna → índice
+  var headers = splitLine(lines[hi]).map(function(h){
+    return h.trim().replace(/"/g,"").replace(/\r/g,"");
+  });
+  var idx = {};
+  headers.forEach(function(h,i){ idx[h]=i; });
+
+  // Lê o valor de uma coluna pelo nome
+  function get(vals,col){
+    var ci = idx[col];
+    return ci!==undefined ? (vals[ci]||"").trim().replace(/^"|"$/g,"") : "";
+  }
+
+  var result = [];
+  for(var i=hi+1; i<lines.length; i++){
+    var line = lines[i].replace(/\r/g,"");
+    if(!line.trim()) continue;
+    var vals = splitLine(line);
+
+    var v = parseVal(get(vals, colMap.valor));
+    if(v === 0) continue; // pular linhas sem valor
+
+    var grp = get(vals, "GRUPO");
+    var cls = get(vals, "CLASSE");
+    // Ignora lançamentos sem classificação (grupo ou classe vazios)
+    // O financeiro deve corrigir na planilha antes de atualizar o dashboard
+    if(!grp || !cls) continue;
+
+    result.push({
+      tipo:     tipoDefault,
+      fornec:   get(vals, colMap.fornec) || "—",
+      descr:    get(vals, colMap.descr)  || "",
+      valor:    v,
+      grupo:    grp,
+      classe:   cls,
+      categ:    get(vals, "CATEG")       || "",
+      sub:      get(vals, "SUB_CATEG")   || "",
+      cc:       get(vals, "CC_RELATORIO")|| "",
+      mes_pag:  parseInt(get(vals,"MES_PAG"))                       || 0,
+      ano_pag:  parseInt(get(vals,"ANO_PAG"))                       || 0,
+      mes_venc: parseInt(get(vals, colMap.mes_venc||"MES_VENC"))    || 0,
+      ano_venc: parseInt(get(vals, colMap.ano_venc||"ANO_VENC"))    || 0,
+      vencto:   get(vals,"VENCIMENTO") || null,
+      data_pag:  get(vals, colMap.data_pag || "")  || "",
+      data_venc: get(vals, "VENCIMENTO") || "",
+    });
+  }
+  return result;
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────
+function doLogin(){
+  var v = document.getElementById("pwd").value;
+  if(v === SENHA){
+    var el = document.getElementById("login");
+    el.style.opacity = "0";
+    setTimeout(function(){
+      el.style.display = "none";
+      document.getElementById("app").style.display = "block";
+      loadData();
+    }, 300);
+  } else {
+    var er = document.getElementById("lerr");
+    er.style.display = "block";
+    setTimeout(function(){ er.style.display="none"; }, 2000);
+  }
+}
+
+// ── CARGA DE DADOS ────────────────────────────────────────────────────
+function setProgress(p,t){
+  document.getElementById("ld-fill").style.width = p+"%";
+  document.getElementById("ld-txt").textContent  = t;
+}
+
+// ── DADOS MOCKADOS (modo demonstração) ───────────────────────────────
+// Em vez de buscar de uma planilha externa, usamos dados fictícios
+// gerados em tempo de execução. Resultado planejado: positivo.
+function gerarDadosMock(){
+  var OBRAS = [
+    "Obra Residencial Aurora",
+    "Obra Comercial Solaris",
+    "Obra Industrial Atlas",
+    "Obra Reforma Mirante",
+    "Administrativo / Sede"
+  ];
+  var CLIENTES = [
+    "Construtora Vega Ltda",
+    "Incorporadora Helios S/A",
+    "Grupo Atlântico Empreendimentos",
+    "Condomínio Aurora Residence",
+    "Holding Solaris Participações"
+  ];
+  var FORNECEDORES = [
+    "Aço Forte Distribuidora",
+    "Cimentec Materiais",
+    "Hidráulica Norte Ltda",
+    "Elétrica Prime",
+    "Locadora Equipa Pesada",
+    "Tintas & Acabamentos Bravo",
+    "Madeireira Sul Vale",
+    "Vidros Crystal",
+    "Transportadora Linha Reta",
+    "Engenharia & Consultoria Vector"
+  ];
+  var FORN_DESP_OP = [
+    "Contabilidade Saldo Certo",
+    "Plano Saúde Vida+",
+    "Energia ENGIE Distribuidora",
+    "Telecom Linha Cheia",
+    "Software Gestor Pro",
+    "Coworking Sede Central",
+    "Banco Comercial Plus"
+  ];
+
+  // Estrutura de classes/categorias por grupo
+  var ENTRADAS = [
+    { classe:"VENDA DE OBRA",          categ:"MEDIÇÃO MENSAL",         sub:"" },
+    { classe:"VENDA DE OBRA",          categ:"ADITIVO CONTRATUAL",     sub:"" },
+    { classe:"PRESTAÇÃO DE SERVIÇO",   categ:"CONSULTORIA TÉCNICA",    sub:"" }
+  ];
+  var CUSTOS = [
+    { classe:"MATERIAIS",              categ:"AÇO",                    sub:"VERGALHÃO" },
+    { classe:"MATERIAIS",              categ:"CIMENTO E AGREGADOS",    sub:"CIMENTO CP-II" },
+    { classe:"MATERIAIS",              categ:"HIDRÁULICA",             sub:"TUBOS E CONEXÕES" },
+    { classe:"MATERIAIS",              categ:"ELÉTRICA",               sub:"FIOS E DISJUNTORES" },
+    { classe:"MATERIAIS",              categ:"ACABAMENTO",             sub:"TINTAS" },
+    { classe:"MATERIAIS",              categ:"MADEIRA",                sub:"FÔRMAS" },
+    { classe:"SERVIÇOS DE OBRA",       categ:"MÃO DE OBRA TERCEIROS",  sub:"EMPREITEIRO" },
+    { classe:"SERVIÇOS DE OBRA",       categ:"LOCAÇÃO DE EQUIPAMENTOS",sub:"BETONEIRA" },
+    { classe:"SERVIÇOS DE OBRA",       categ:"FRETE E TRANSPORTE",     sub:"" },
+    { classe:"SERVIÇOS DE OBRA",       categ:"CONSULTORIA DE OBRA",    sub:"" }
+  ];
+  var DESP_OP = [
+    { classe:"PESSOAL",                categ:"FOLHA DE PAGAMENTO",     sub:"SALÁRIOS" },
+    { classe:"PESSOAL",                categ:"BENEFÍCIOS",             sub:"PLANO DE SAÚDE" },
+    { classe:"ADMINISTRATIVAS",        categ:"CONTABILIDADE",          sub:"" },
+    { classe:"ADMINISTRATIVAS",        categ:"SOFTWARE E TI",          sub:"" },
+    { classe:"OCUPAÇÃO",               categ:"ENERGIA ELÉTRICA",       sub:"" },
+    { classe:"OCUPAÇÃO",               categ:"INTERNET E TELEFONIA",   sub:"" },
+    { classe:"OCUPAÇÃO",               categ:"ALUGUEL DE ESCRITÓRIO",  sub:"" },
+    { classe:"FINANCEIRAS",            categ:"TARIFAS BANCÁRIAS",      sub:"" }
+  ];
+
+  // Random seed simples (determinístico) para os mesmos números a cada carga
+  var seed = 42;
+  function rnd(){ seed = (seed*9301+49297)%233280; return seed/233280; }
+  function pick(arr){ return arr[Math.floor(rnd()*arr.length)]; }
+  function valBetween(a,b){ return Math.round(a + rnd()*(b-a)); }
+
+  var DADOS = [];
+  // 12 meses: maio/2025 a abril/2026 (situação fictícia)
+  var meses = [];
+  for(var k=0; k<12; k++){
+    var m = ((4+k)%12)+1;          // maio = 5, abril = 4
+    var y = (4+k) >= 12 ? 2026 : 2025;
+    if(k>=8) y = 2026;             // jan/26 em diante
+    meses.push({mes:m, ano:y});
+  }
+
+  // RECEITAS — alvo: aprox R$ 14M no ano (positivo)
+  // Por mês: 4-6 medições + 1-2 aditivos eventuais
+  meses.forEach(function(p){
+    var nMed = 4 + Math.floor(rnd()*3); // 4 a 6
+    for(var i=0; i<nMed; i++){
+      var ent = pick(ENTRADAS);
+      var obra = pick(OBRAS.slice(0,4)); // só obras (não Administrativo)
+      var cliente = pick(CLIENTES);
+      var v = ent.categ === "MEDIÇÃO MENSAL" ? valBetween(180000, 380000)
+             : ent.categ === "ADITIVO CONTRATUAL" ? valBetween(40000, 120000)
+             : valBetween(15000, 45000);
+      DADOS.push({
+        tipo:"ENTRADA",
+        fornec: cliente,
+        descr: ent.categ + " — " + obra,
+        valor: v,
+        grupo: "RECEITAS OPERACIONAIS",
+        classe: ent.classe,
+        categ: ent.categ,
+        sub: ent.sub,
+        cc: obra,
+        mes_pag: p.mes, ano_pag: p.ano,
+        mes_venc: p.mes, ano_venc: p.ano,
+        vencto: p.ano+"-"+("0"+p.mes).slice(-2)+"-15",
+        data_pag: p.ano+"-"+("0"+p.mes).slice(-2)+"-"+(10+i),
+        data_venc: p.ano+"-"+("0"+p.mes).slice(-2)+"-15"
+      });
+    }
+  });
+
+  // CUSTOS DE OBRA — alvo: ~60% das receitas
+  meses.forEach(function(p){
+    var nLanc = 8 + Math.floor(rnd()*4); // 8-11 lançamentos por mês
+    for(var i=0; i<nLanc; i++){
+      var c = pick(CUSTOS);
+      var obra = pick(OBRAS.slice(0,4));
+      var forn = pick(FORNECEDORES);
+      var v = c.classe === "MATERIAIS" ? valBetween(8000, 65000) : valBetween(15000, 80000);
+      DADOS.push({
+        tipo:"SAIDA",
+        fornec: forn,
+        descr: c.categ + (c.sub?" — "+c.sub:""),
+        valor: v,
+        grupo: "CUSTOS DE OBRA",
+        classe: c.classe,
+        categ: c.categ,
+        sub: c.sub,
+        cc: obra,
+        mes_pag: p.mes, ano_pag: p.ano,
+        mes_venc: p.mes, ano_venc: p.ano,
+        vencto: p.ano+"-"+("0"+p.mes).slice(-2)+"-20",
+        data_pag: p.ano+"-"+("0"+p.mes).slice(-2)+"-"+(15+i),
+        data_venc: p.ano+"-"+("0"+p.mes).slice(-2)+"-20"
+      });
+    }
+  });
+
+  // DESPESAS OPERACIONAIS — alvo: ~15-18% das receitas
+  meses.forEach(function(p){
+    DESP_OP.forEach(function(d){
+      var v = d.classe === "PESSOAL" ? valBetween(45000, 95000)
+             : d.categ === "ALUGUEL DE ESCRITÓRIO" ? 8500
+             : d.categ === "CONTABILIDADE" ? 4200
+             : d.categ === "SOFTWARE E TI" ? valBetween(1800, 3200)
+             : d.categ === "ENERGIA ELÉTRICA" ? valBetween(1200, 2400)
+             : d.categ === "INTERNET E TELEFONIA" ? 1380
+             : d.categ === "PLANO DE SAÚDE" ? valBetween(8000, 12000)
+             : valBetween(400, 1200);
+      DADOS.push({
+        tipo:"SAIDA",
+        fornec: pick(FORN_DESP_OP),
+        descr: d.categ,
+        valor: v,
+        grupo: "DESPESAS OPERACIONAIS",
+        classe: d.classe,
+        categ: d.categ,
+        sub: d.sub,
+        cc: "Administrativo / Sede",
+        mes_pag: p.mes, ano_pag: p.ano,
+        mes_venc: p.mes, ano_venc: p.ano,
+        vencto: p.ano+"-"+("0"+p.mes).slice(-2)+"-05",
+        data_pag: p.ano+"-"+("0"+p.mes).slice(-2)+"-05",
+        data_venc: p.ano+"-"+("0"+p.mes).slice(-2)+"-05"
+      });
+    });
+  });
+
+  // Resultado: receitas ~14M, custos ~9M, despesas ~2,5M → margem ~17%
+  return DADOS;
+}
+
+function loadData(){
+  document.getElementById("loading").style.display = "flex";
+  setProgress(10, "Carregando base de dados...");
+
+  // Simula tempo de carregamento para a UI ficar realista
+  setTimeout(function(){
+    setProgress(40, "Processando lançamentos...");
+    setTimeout(function(){
+      DATA    = gerarDadosMock();
+      ENTRADA = DATA.filter(function(x){return x.tipo==="ENTRADA";});
+      SAIDA   = DATA.filter(function(x){return x.tipo==="SAIDA";});
+
+      setProgress(100, DATA.length+" registros ("+ENTRADA.length+" rec + "+SAIDA.length+" desp)");
+      document.getElementById("hdr-status").textContent =
+        "Atualizado "+new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+
+      setTimeout(function(){
+        document.getElementById("loading").style.display = "none";
+        populateSelects();
+        renderCurrentView();
+      }, 250);
+    }, 350);
+  }, 250);
+}
+
+function reloadData(){
+  // Reseta todos os filtros para os valores padrão ao atualizar os dados
+  F.dash  = {per:"todos", ref:"pag", cc:""};
+  F.fluxo = {ref:"pag", cc:"", ano:""};
+  F.prev  = {cc:"", ano:""};
+  F.cc    = {per:"todos", ref:"pag"};
+  F.desp  = {per:"todos", ref:"pag", cc:"", grp:""};
+  F.rec   = {per:"todos", ref:"pag", cc:"", grp:""};
+  F.lanc  = {tipo:"todos", ref:"pag", cc:"", grp:"", forn:"", mes:"", busca:"", pg:0};
+  // Limpa campo de busca visual
+  var busca = document.getElementById("f-lanc-busca");
+  if(busca) busca.value = "";
+  // Reseta flags dos selects de ano para reconstrução
+  var aF = document.getElementById("f-fluxo-ano");
+  var aP = document.getElementById("f-prev-ano");
+  if(aF) delete aF.dataset.ready;
+  if(aP) delete aP.dataset.ready;
+  loadData();
+}
+
+function renderCurrentView(){
+  var btn = document.querySelector(".nv.on");
+  var m   = btn && (btn.getAttribute("onclick")||"").match(/'(\w+)'/);
+  var v   = m ? m[1] : "dash";
+  if     (v==="fluxo") renderFluxo();
+  else if(v==="prev")  renderPrev();
+  else if(v==="cc")    renderCC();
+  else if(v==="desp")  renderDesp();
+  else if(v==="rec")   renderRec();
+  else if(v==="lanc")  renderLanc();
+  else                 renderDash();
+}
+
+// ── NAVEGAÇÃO ─────────────────────────────────────────────────────────
+function goNav(id,btn){
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("on"); });
+  document.querySelectorAll(".nv").forEach(function(b){ b.classList.remove("on"); });
+  document.getElementById("v-"+id).classList.add("on");
+  btn.classList.add("on");
+  renderCurrentView();
+}
+
+// Atualiza F[view][key] e sincroniza o estado visual dos botões
+// Atualiza filtros com lógica distinta por tipo:
+// - "per" (período): multi-seleção tipo tabela dinâmica (toggle por mês)
+// - outros (ref, tipo etc.): radio simples (só um ativo por vez)
+function setF(view, key, val, btn){
+  if(key === "per"){
+    var cur = F[view][key];
+    if(val === "todos"){
+      F[view][key] = "todos";
+      if(btn){
+        var cont = btn.closest(".fbar-per");
+        if(cont) cont.querySelectorAll(".fbtn").forEach(function(b){ b.classList.remove("on"); });
+        btn.classList.add("on");
+      }
+    } else {
+      var sel;
+      if(!cur || cur === "todos"){
+        sel = [val];
+      } else {
+        sel = Array.isArray(cur) ? cur.slice() : [cur];
+        var idx = sel.indexOf(val);
+        if(idx === -1){ sel.push(val); }
+        else          { sel.splice(idx,1); }
+        if(sel.length === 0){ sel = "todos"; }
+      }
+      F[view][key] = sel;
+      if(btn){
+        var cont = btn.closest(".fbar-per");
+        if(cont){
+          cont.querySelectorAll(".fbtn").forEach(function(b){
+            var bv = b.dataset.per;
+            if(bv === "todos"){
+              b.classList.toggle("on", sel === "todos");
+            } else {
+              b.classList.toggle("on", Array.isArray(sel) && sel.indexOf(bv) !== -1);
+            }
+          });
+        }
+      }
+    }
+  } else {
+    F[view][key] = val;
+    if(btn){
+      btn.closest(".fbar").querySelectorAll(".fbtn").forEach(function(b){
+        if((b.getAttribute("onclick")||"").indexOf("'"+key+"'") !== -1) b.classList.remove("on");
+      });
+      btn.classList.add("on");
+    }
+  }
+  if(view === "lanc") F.lanc.pg = 0;
+  renderCurrentView();
+}
+
+// Filtro por período. "per" pode ser:
+//   - "todos"           → filtra pelo ano atualmente visível na view (todos os meses dele)
+//   - ["2026-01", ...]  → filtra pelos meses específicos selecionados
+// O ano de referência quando per="todos" vem de PER_ANO_VISUAL[viewKey].
+function fPerMulti(arr, per, ref, ano){
+  var keyFn = ref === "venc" ? MKEYV : MKEY;
+  if(Array.isArray(per) && per.length){
+    return arr.filter(function(r){ return per.indexOf(keyFn(r)) !== -1; });
+  }
+  // per === "todos" ou inválido → filtra por ano (se ano informado)
+  if(ano){
+    return arr.filter(function(r){
+      var k = keyFn(r);
+      return k && k.slice(0,4) === ano;
+    });
+  }
+  return arr;
+}
+
+// ── POPULATE SELECTS + BOTÕES DINÂMICOS ──────────────────────────────
+// Estado auxiliar: ano atualmente visível em cada view (para os botões de mês).
+// Guardado fora de F pra não afetar o filtro em si — só o que é mostrado.
+var PER_ANO_VISUAL = { dash:"", cc:"", desp:"", rec:"", lanc:"" };
+
+// Tenta inferir o ano visível a partir dos meses selecionados em F
+// (se o usuário já tiver filtros), senão usa o ano mais recente com dados.
+function inferAnoVisual(viewKey){
+  if(PER_ANO_VISUAL[viewKey]) return PER_ANO_VISUAL[viewKey];
+  var cur = F[viewKey].per;
+  if(Array.isArray(cur) && cur.length){
+    // Pega o ano do primeiro mês selecionado (ex: "2026-03" → "2026")
+    return cur[0].slice(0,4);
+  }
+  // Default: ano mais recente com dados
+  var anos = uniq(DATA.map(function(x){
+    return x.ano_pag ? String(x.ano_pag) : (x.ano_venc ? String(x.ano_venc) : null);
+  }).filter(Boolean)).sort();
+  return anos.length ? anos[anos.length-1] : String(new Date().getFullYear());
+}
+
+function buildPeriodBtns(containerId, viewKey){
+  var container = document.getElementById(containerId);
+  if(!container) return;
+
+  var cur = F[viewKey].per;
+
+  // ── 1. Lista de anos disponíveis nos dados ──
+  var anos = uniq(DATA.map(function(x){
+    return x.ano_pag ? String(x.ano_pag) : (x.ano_venc ? String(x.ano_venc) : null);
+  }).filter(Boolean)).sort();
+
+  // ── 2. Ano atualmente visível ──
+  var anoVis = inferAnoVisual(viewKey);
+  if(anos.indexOf(anoVis) === -1 && anos.length) anoVis = anos[anos.length-1];
+  PER_ANO_VISUAL[viewKey] = anoVis;
+
+  // ── 3. Meses que TÊM dados no ano (para acinzentar os que não têm) ──
+  var mesesComDados = {};
+  uniq(DATA.map(MKEY).filter(Boolean)).forEach(function(m){
+    mesesComDados[m] = true;
+  });
+
+  // ── 4. Montar o contêiner ──
+  container.innerHTML = "";
+
+  // Select de Ano
+  var anoSel = document.createElement("select");
+  anoSel.className = "fbar-ano-sel";
+  anoSel.style.cssText = "padding:4px 8px;font-size:12px;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;margin-right:6px";
+  anos.forEach(function(a){
+    var o = document.createElement("option");
+    o.value = a;
+    o.textContent = a;
+    if(a === anoVis) o.selected = true;
+    anoSel.appendChild(o);
+  });
+  anoSel.onchange = function(){
+    PER_ANO_VISUAL[viewKey] = anoSel.value;
+    // Apenas atualiza a visualização dos botões (ano mostrado).
+    // NÃO mexe em F[viewKey].per — os meses já selecionados de outros
+    // anos continuam ativos no filtro e reaparecem marcados se o usuário
+    // voltar ao ano deles.
+    buildPeriodBtns(containerId, viewKey);
+    if(viewKey === "lanc") F.lanc.pg = 0;
+    renderCurrentView();
+  };
+  container.appendChild(anoSel);
+
+  // Botão "Todos" (ano inteiro)
+  var bTodos = document.createElement("button");
+  bTodos.className   = "fbtn" + (cur === "todos" ? " on" : "");
+  bTodos.textContent = "Todos";
+  bTodos.dataset.per = "todos";
+  bTodos.onclick     = function(){ setF(viewKey,"per","todos",bTodos); };
+  container.appendChild(bTodos);
+
+  // Botões dos 12 meses do ano selecionado
+  var MESES_NUM = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+  var MESES_SIG = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+
+  MESES_NUM.forEach(function(mm, i){
+    var key = anoVis + "-" + mm;  // ex: "2026-03"
+    var temDados = !!mesesComDados[key];
+    var isOn = Array.isArray(cur) ? cur.indexOf(key) !== -1 : cur === key;
+    var b = document.createElement("button");
+    b.className = "fbtn" + (isOn ? " on" : "");
+    b.textContent = MESES_SIG[i];
+    b.dataset.per = key;
+    b.title = MESES_SIG[i] + "/" + anoVis + (temDados ? "" : " — sem lançamentos");
+    if(!temDados){
+      b.style.opacity = "0.35";
+      b.style.cursor = "not-allowed";
+      b.disabled = true;
+    } else {
+      b.onclick = (function(mes){ return function(){ setF(viewKey,"per",mes,b); }; })(key);
+    }
+    container.appendChild(b);
+  });
+}
+
+
+function populateSelects(){
+  // Reconstrói os botões de período preservando o estado atual de F
+  buildPeriodBtns("per-dash",  "dash");
+  buildPeriodBtns("per-cc",    "cc");
+  buildPeriodBtns("per-desp",  "desp");
+  buildPeriodBtns("per-rec",   "rec");
+
+  // Selects de obra (CC) — preserva valor de F
+  var ccs = uniq(DATA.map(function(r){return r.cc;}).filter(Boolean)).sort();
+  fillSel("f-dash-cc",   ccs, F.dash.cc);
+  fillSel("f-fluxo-cc",  ccs, F.fluxo.cc);
+  fillSel("f-prev-cc",   ccs, F.prev.cc);
+  fillSel("f-desp-cc",   ccs, F.desp.cc);
+  fillSel("f-rec-cc",    ccs, F.rec.cc);
+  fillSel("f-lanc-cc",   ccs, F.lanc.cc);
+
+  // Selects de grupo — preserva valor de F
+  var grpsD   = uniq(SAIDA.map(function(r){return r.grupo;}).filter(Boolean)).sort();
+  var grpsR   = uniq(ENTRADA.map(function(r){return r.grupo;}).filter(Boolean)).sort();
+  var grpsAll = uniq(grpsD.concat(grpsR)).sort();
+  fillSel("f-desp-grp",  grpsD,   F.desp.grp);
+  fillSel("f-rec-grp",   grpsR,   F.rec.grp);
+  fillSel("f-lanc-grp",  grpsAll, F.lanc.grp);
+
+  // Select de fornecedor — preserva valor de F
+  var forns = uniq(DATA.map(function(r){return r.fornec;}).filter(Boolean)).sort();
+  fillSel("f-lanc-forn", forns, F.lanc.forn);
+
+  // Botões de período em Lançamentos (ano + meses)
+  buildPeriodBtns("per-lanc", "lanc");
+
+  // Sincroniza toggle Pagamento/Vencimento da view Lançamentos com F.lanc.ref
+  syncToggle("v-lanc", "ref", F.lanc.ref);
+
+  // Reseta o flag "ready" dos selects de ano para reconstrução com novos dados
+  // Salva o ano atual em F antes de resetar, para restaurar depois da reconstrução
+  var anoFluxoEl = document.getElementById("f-fluxo-ano");
+  var anoPrevEl  = document.getElementById("f-prev-ano");
+  if(anoFluxoEl && anoFluxoEl.value) F.fluxo.ano = anoFluxoEl.value;
+  if(anoPrevEl  && anoPrevEl.value)  F.prev.ano  = anoPrevEl.value;
+  if(anoFluxoEl) delete anoFluxoEl.dataset.ready;
+  if(anoPrevEl)  delete anoPrevEl.dataset.ready;
+}
+
+// Sincroniza o estado visual de botões toggle de um grupo dentro de uma view
+// Percorre todos os fbtn dentro da view que chamam setF(view, key, ...) e
+// aplica a classe "on" apenas no que corresponde ao valor de F
+function syncToggle(viewId, key, val){
+  var view = document.getElementById(viewId);
+  if(!view) return;
+  view.querySelectorAll(".fbtn").forEach(function(b){
+    var onclick = b.getAttribute("onclick") || "";
+    // Filtra só botões que controlam essa key
+    if(onclick.indexOf("'"+key+"'") === -1) return;
+    // Extrai o valor do terceiro argumento: setF('view','key','VAL',...)
+    var m = onclick.match(/'([^']+)'\s*,\s*this/);
+    if(!m) return;
+    b.classList.toggle("on", m[1] === val);
+  });
+}
+
+function fillSel(id, items, savedVal){
+  var el = document.getElementById(id); if(!el) return;
+  // Usa o valor salvo em F (passado como parâmetro) como fonte da verdade
+  var val = (savedVal !== undefined && savedVal !== null) ? savedVal : "";
+  el.innerHTML = "<option value=''>Todas</option>";
+  items.forEach(function(v){
+    var o = document.createElement("option");
+    o.value = v; o.textContent = v;
+    el.appendChild(o);
+  });
+  if(val && items.indexOf(val) !== -1) el.value = val;
+}
+
+
+// ── GRÁFICOS ──────────────────────────────────────────────────────────
+function mkBar(id, labels, datasets){
+  if(CHARTS[id]) CHARTS[id].destroy();
+  var c = document.getElementById(id); if(!c) return;
+  CHARTS[id] = new Chart(c, {
+    type:"bar",
+    data:{labels:labels, datasets:datasets},
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{labels:{font:{family:"Inter",size:11},color:"#4A4A4A",boxWidth:9,padding:10}},
+        tooltip:{backgroundColor:"#0F2942",padding:10,
+          callbacks:{label:function(x){return " "+FMT(x.raw);}}}
+      },
+      scales:{
+        x:{grid:{color:"#E8E6E1"},ticks:{font:{family:"Inter",size:10},color:"#9A9A9A"}},
+        y:{grid:{color:"#E8E6E1"},ticks:{font:{family:"Inter",size:10},color:"#9A9A9A",
+            callback:function(v){return "R$"+Math.round(v/1000)+"K";}}}
+      }
+    }
+  });
+}
+
+function mkDonut(id, labels, values, colors){
+  if(CHARTS[id]) CHARTS[id].destroy();
+  var c = document.getElementById(id); if(!c) return;
+  CHARTS[id] = new Chart(c, {
+    type:"doughnut",
+    data:{labels:labels, datasets:[{data:values, backgroundColor:colors, borderWidth:0, hoverOffset:4}]},
+    options:{
+      responsive:true, cutout:"62%",
+      plugins:{
+        legend:{position:"right",labels:{font:{family:"Inter",size:11},color:"#4A4A4A",boxWidth:9,padding:9}},
+        tooltip:{backgroundColor:"#0F2942",
+          callbacks:{label:function(x){
+            var tot=values.reduce(function(a,b){return a+b;},0);
+            return " "+FMT(x.raw)+" ("+PCT(x.raw,tot)+")";
+          }}}
+      }
+    }
+  });
+}
+
+// ── HIERARQUIA ────────────────────────────────────────────────────────
+// Constrói árvore Grupo → Classe → Categ → Sub a partir de um array de lançamentos
+function buildTree(arr){
+  var tot = sum(arr);
+  function node(items, kf, lv){
+    var g = items.reduce(function(m,r){
+      var k = kf(r)||"—";
+      if(!m[k]) m[k]=[];
+      m[k].push(r);
+      return m;
+    },{});
+    return Object.entries(g).sort(function(a,b){return sum(b[1])-sum(a[1]);}).map(function(e){
+      var k=e[0], kids=e[1], v=sum(kids);
+      var nextFn = lv===0 ? function(r){return r.classe;} :
+                   lv===1 ? function(r){return r.categ;} :
+                             function(r){return r.sub;};
+      return {nm:k, val:v, pct:tot>0?v/tot:0, lv:lv, ch:lv<3?node(kids,nextFn,lv+1):[]};
+    });
+  }
+  return node(arr, function(r){return r.grupo;}, 0);
+}
+
+// Renderiza um nó da hierarquia no DOM
+// paleta: array de 4 cores para os 4 níveis (Grupo, Classe, Categ, Sub)
+function addNode(cont, n, maxV, paleta){
+  paleta = paleta || PAL_DESP;
+  var hk  = n.ch && n.ch.length > 0;
+  var uid = "h"+Math.random().toString(36).slice(2,8);
+  var row = document.createElement("div");
+  row.className = "hier-row";
+  row.style.paddingLeft = (n.lv*18)+"px";
+  var tgl = hk ? "<div class='htgl' id='t"+uid+"'>+</div>" : "<div style='width:15px;flex-shrink:0'></div>";
+  var cor = paleta[Math.min(n.lv, paleta.length-1)];
+  var pct = maxV>0 ? Math.min(100, n.val/maxV*100).toFixed(1) : "0";
+  row.innerHTML = tgl +
+    "<div class='hlbl l"+n.lv+"' title='"+escHTML(n.nm)+"'>"+escHTML(n.nm)+"</div>"+
+    "<div class='hbar-w'><div class='hbar-t'><div class='hbar-f' style='width:"+pct+"%;background:"+cor+"'></div></div></div>"+
+    "<div class='hval' style='color:"+cor+"'>"+FMT(n.val)+"</div>"+
+    "<div class='hpct'>"+(n.pct*100).toFixed(1)+"%</div>";
+  var ch = document.createElement("div");
+  ch.className = "hch"; ch.id = uid;
+  if(hk){
+    var tog = function(){
+      var open = ch.classList.toggle("on");
+      var b = row.querySelector(".htgl");
+      b.textContent = open ? "−" : "+";
+      b.classList.toggle("open", open);
+      if(open && !ch._built){
+        n.ch.forEach(function(c){ addNode(ch,c,maxV,paleta); });
+        ch._built = true;
+      }
+    };
+    row.querySelector(".htgl").onclick = function(e){ e.stopPropagation(); tog(); };
+    row.onclick = tog;
+  }
+  cont.appendChild(row);
+  cont.appendChild(ch);
+}
+
+function renderHier(elId, tree, maxV, paleta){
+  var el = document.getElementById(elId); if(!el) return;
+  el.innerHTML = "";
+  tree.forEach(function(n){ addNode(el, n, maxV, paleta); });
+}
+
+// ── BARRAS DE FORNECEDOR COM DRILL ────────────────────────────────────
+// tipo: "ENTRADA" ou "SAIDA" — determina qual base usar no drill
+function renderFornBars(elId, arr, fpId, titleId, contentId, n, cor, tipo){
+  cor  = cor  || "var(--red)";
+  tipo = tipo || "SAIDA";
+  n    = n    || 15;
+  var el = document.getElementById(elId); if(!el) return;
+  var fd = sortD(grpBy(arr,"fornec")).slice(0,n);
+  var mx  = fd[0] ? fd[0][1] : 1;
+  var tot = sum(arr);
+  var html = "";
+  fd.forEach(function(e){
+    var k=e[0], v=e[1];
+    var safeK  = JSON.stringify(k);
+    var safeFP = JSON.stringify(fpId);
+    var safeTi = JSON.stringify(titleId);
+    var safeCo = JSON.stringify(contentId);
+    var safeTp = JSON.stringify(tipo);
+    var nm  = escHTML(k);
+    var pct = tot>0 ? (v/tot*100).toFixed(1)+"%" : "—";
+    html += "<div style='margin-bottom:8px;cursor:pointer' onclick='showFornDrill("+safeK+","+safeFP+","+safeTi+","+safeCo+","+safeTp+")'>";
+    html += "<div style='display:flex;justify-content:space-between;align-items:baseline;font-size:11px;margin-bottom:3px'>";
+    html += "<span style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%;color:var(--ink2)' title='"+nm+"'>"+nm+"</span>";
+    html += "<span style='display:flex;align-items:baseline;gap:8px;flex-shrink:0'>";
+    html += "<span style='font-size:10px;color:var(--ink3)'>"+pct+"</span>";
+    html += "<span style='color:"+cor+";font-variant-numeric:tabular-nums'>"+FMT(v)+"</span></span></div>";
+    html += "<div style='background:var(--rule);height:4px'><div style='height:100%;background:"+cor+";width:"+(v/mx*100).toFixed(1)+"%'></div></div></div>";
+  });
+  el.innerHTML = html;
+}
+
+// Drill: mostra detalhamento hierárquico de um fornecedor/cliente específico
+function showFornDrill(fornec, fpId, titleId, contentId, tipo){
+  var base = (tipo==="ENTRADA") ? ENTRADA : SAIDA;
+  var items = base.filter(function(r){ return r.fornec===fornec; });
+  var paleta = (tipo==="ENTRADA") ? PAL_REC : PAL_DESP;
+  // Montar título via DOM (evita XSS)
+  var tEl = document.getElementById(titleId);
+  if(tEl){
+    tEl.innerHTML = "";
+    var s = document.createElement("strong"); s.textContent = fornec; tEl.appendChild(s);
+    tEl.appendChild(document.createTextNode(" — "+FMT(sum(items))+" ("+items.length+" lanç.)"));
+  }
+  var el = document.getElementById(contentId); if(!el) return;
+  el.innerHTML = "";
+  var tree = buildTree(items);
+  var maxV = tree[0] ? tree[0].val : 1;
+  tree.forEach(function(n){ addNode(el, n, maxV, paleta); });
+  document.getElementById(fpId).classList.add("on");
+}
+
+// ── KPI HELPER ────────────────────────────────────────────────────────
+function addKpi(container, cls, lbl, val, sub, cor){
+  var el = document.createElement("div"); el.className = "kpi "+cls;
+  var lE = document.createElement("div"); lE.className = "kpi-l"; lE.textContent = lbl;
+  var vE = document.createElement("div"); vE.className = "kpi-v"; if(cor) vE.style.color=cor; vE.textContent = val;
+  var sE = document.createElement("div"); sE.className = "kpi-s"; sE.textContent = sub;
+  el.appendChild(lE); el.appendChild(vE); el.appendChild(sE);
+  container.appendChild(el);
+}
+
+// ── VISÃO GERAL ───────────────────────────────────────────────────────
+function renderDash(){
+  var ref    = F.dash.ref || "pag";
+  var keyFn  = ref==="venc" ? MKEYV : MKEY;
+  var ano = PER_ANO_VISUAL.dash || inferAnoVisual("dash");
+  var d = fCC(fPerMulti(SAIDA,   F.dash.per, ref, ano), F.dash.cc);
+  var r = fCC(fPerMulti(ENTRADA, F.dash.per, ref, ano), F.dash.cc);
+  var tD=sum(d), tR=sum(r), sal=tR-tD;
+
+  // Meses com dados (usado para Ponto de Equilíbrio)
+  var meses  = uniq([].concat(d,r).map(keyFn).filter(Boolean)).sort();
+  var nMeses = Math.max(meses.length, 1);
+  var peq    = tD / nMeses;
+
+  // Meses do ano selecionado (Jan a Dez) — para o gráfico mensal
+  // Mostra todos os 12 meses, mesmo os vazios, para visualizar a evolução do ano todo.
+  var mesesAno = [];
+  for(var mi = 1; mi <= 12; mi++){
+    mesesAno.push(ano + "-" + String(mi).padStart(2,"0"));
+  }
+
+  // KPIs (não afetados pelos filtros de fornecedor/cliente)
+  var kEl = document.getElementById("kpis-dash"); if(!kEl) return;
+  kEl.innerHTML = "";
+  addKpi(kEl, "vg",   "Total Receitas",     FMT(tR),  r.length+" recebimentos",         "var(--green)");
+  addKpi(kEl, "vr",   "Total Despesas",     FMT(tD),  d.length+" lançamentos",           "var(--red)");
+  addKpi(kEl, sal>=0?"vg":"vr", "Resultado",FMT(sal), "Período selecionado",             sal>=0?"var(--green)":"var(--red)");
+  addKpi(kEl, "vgold","Ponto de Equilíbrio",FMT(peq), "Desp./mês ("+nMeses+" mes"+(nMeses>1?"es":"")+")", "");
+  addKpi(kEl, "vb",   "Fornecedores",       ""+uniq(d.map(function(x){return x.fornec;})).length, "Distintos", "");
+
+  // Gráfico mensal (Jan a Dez do ano selecionado)
+  mkBar("ch-mensal", mesesAno.map(MLBL), [
+    {label:"Receitas", data:mesesAno.map(function(m){return sum(fPer(r,m,ref));}), backgroundColor:"rgba(27,94,59,.8)",  borderRadius:0},
+    {label:"Despesas", data:mesesAno.map(function(m){return sum(fPer(d,m,ref));}), backgroundColor:"rgba(192,57,43,.8)", borderRadius:0}
+  ]);
+
+  // Donut de grupos de despesa (não afetado pelos filtros de fornecedor/cliente)
+  var gd = sortD(grpBy(d,"grupo")).slice(0,7);
+  mkDonut("ch-donut",
+    gd.map(function(e){return e[0].length>20?e[0].slice(0,20)+"...":e[0];}),
+    gd.map(function(e){return e[1];}),
+    PAL_GRAF
+  );
+
+  // ── Popula select de Fornecedor (despesas) ──
+  var selForn = document.getElementById("f-dash-forn");
+  if(selForn){
+    var fornsAll = uniq(d.map(function(x){return x.fornec;}).filter(Boolean)).sort();
+    var cur = F.dash.forn;
+    selForn.innerHTML = "<option value=''>Todos ("+fornsAll.length+")</option>"
+      + fornsAll.map(function(f){ return "<option value='"+escHTML(f)+"'"+(f===cur?" selected":"")+">"+escHTML(f)+"</option>"; }).join("");
+  }
+
+  // ── Popula select de Cliente (receitas) ──
+  var selCli = document.getElementById("f-dash-cli");
+  if(selCli){
+    var clisAll = uniq(r.map(function(x){return x.fornec;}).filter(Boolean)).sort();
+    var cur2 = F.dash.cli;
+    selCli.innerHTML = "<option value=''>Todos ("+clisAll.length+")</option>"
+      + clisAll.map(function(c){ return "<option value='"+escHTML(c)+"'"+(c===cur2?" selected":"")+">"+escHTML(c)+"</option>"; }).join("");
+  }
+
+  // Aplicar filtros só nos cards afetados:
+  // - Fornecedor → afeta Hierarquia Despesas + Top Fornecedores
+  // - Cliente    → afeta Hierarquia Receitas + Top Clientes
+  var dFiltrado = F.dash.forn ? d.filter(function(x){return x.fornec===F.dash.forn;}) : d;
+  var rFiltrado = F.dash.cli  ? r.filter(function(x){return x.fornec===F.dash.cli;})  : r;
+
+  var topForn = F.dash.topForn || 10;
+  var topCli  = F.dash.topCli  || 10;
+
+  // Sincroniza botões Top
+  ["10","50","100"].forEach(function(n){
+    var bf = document.getElementById("btn-dash-topforn"+n);
+    var bc = document.getElementById("btn-dash-topcli"+n);
+    if(bf) bf.classList.toggle("on", topForn === parseInt(n));
+    if(bc) bc.classList.toggle("on", topCli  === parseInt(n));
+  });
+
+  // Hierarquia despesas (vermelho)
+  var treeD = buildTree(dFiltrado);
+  renderHier("dash-hier", treeD, treeD[0]?treeD[0].val:1, PAL_DESP);
+  renderFornBars("dash-forn", dFiltrado, "fp-dash", "fp-dash-title", "fp-dash-content", topForn, "var(--red)", "SAIDA");
+
+  // Hierarquia receitas (verde)
+  var treeR = buildTree(rFiltrado);
+  renderHier("dash-rec-hier", treeR, treeR[0]?treeR[0].val:1, PAL_REC);
+  renderFornBars("dash-rec-forn", rFiltrado, "fp-dash-rec", "fp-dash-rec-title", "fp-dash-rec-content", topCli, "var(--green)", "ENTRADA");
+}
+
+var ORDER_MAP={"RECEITAS OPERACIONAIS|||":0,"RECEITAS OPERACIONAIS|RECEITAS OPERACIONAIS||":1,"RECEITAS OPERACIONAIS|RECEITAS OPERACIONAIS|RECEITAS OPERACIONAIS|":2,"RECEITAS OPERACIONAIS|RECEITAS OPERACIONAIS|RECEITAS OPERACIONAIS|RECEITAS OPERACIONAIS":3,"RECEITAS OPERACIONAIS|RECEITA BRUTA DE VENDA||":4,"RECEITAS OPERACIONAIS|RECEITA BRUTA DE VENDA|RECEITA BRUTA DE VENDA|":5,"RECEITAS OPERACIONAIS|RECEITA BRUTA DE VENDA|RECEITA BRUTA DE VENDA|RECEITA BRUTA DE VENDA":6,"RECEITAS OPERACIONAIS|VENDA DE UNIDADE||":7,"RECEITAS OPERACIONAIS|VENDA DE UNIDADE|VENDA DE UNIDADE|":8,"RECEITAS OPERACIONAIS|VENDA DE UNIDADE|VENDA DE UNIDADE|VENDA DE UNIDADE":9,"RECEITAS OPERACIONAIS|VENDA DE UNIDADE|VENDA DE UNIDADE|MEDIÇÕES CAIXA":10,"RECEITAS OPERACIONAIS|VENDA DE UNIDADE|VENDA DE UNIDADE|RECEBIMENTO CLIENTE":11,"RECEITAS OPERACIONAIS|OBRAS PRIVADAS||":12,"RECEITAS OPERACIONAIS|OBRAS PRIVADAS|OBRAS PRIVADAS|":13,"RECEITAS OPERACIONAIS|OBRAS PRIVADAS|OBRAS PRIVADAS|OBRAS PRIVADAS":14,"RECEITAS OPERACIONAIS|ALUGUÉIS||":15,"RECEITAS OPERACIONAIS|ALUGUÉIS|ALUGUÉIS|":16,"RECEITAS OPERACIONAIS|ALUGUÉIS|ALUGUÉIS|ALUGUÉIS":17,"RECEITA FINANCEIRA|||":18,"RECEITA FINANCEIRA|RECEITA FINANCEIRA||":19,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|":20,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA":21,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|JUROS RECEBIDOS OU OFERIDOS":22,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|MULTAS RECEBIDAS OU OFERIDAS":23,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|RENDIMENTOS S/APLICAÇÕES FINANCEIRAS":24,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|DESCONTOS OBTIDOS":25,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|REEMBOLSO DESPESAS FINANCEIRAS":26,"RECEITA FINANCEIRA|RECEITA FINANCEIRA|RECEITA FINANCEIRA|ESTORNO BANCARIO":27,"OUTRAS RECEITAS|||":28,"OUTRAS RECEITAS|OUTRAS RECEITAS||":29,"OUTRAS RECEITAS|OUTRAS RECEITAS|OUTRAS RECEITAS|":30,"OUTRAS RECEITAS|OUTRAS RECEITAS|OUTRAS RECEITAS|OUTRAS RECEITAS":31,"OUTRAS RECEITAS|OUTRAS RECEITAS|OUTRAS RECEITAS|REEMBOLSO DE DESPESAS":32,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|||":33,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS||":34,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|":35,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS":36,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|DEVOLUÇÕES E ABATIMENTOS||":37,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|DEVOLUÇÕES E ABATIMENTOS|DEVOLUÇÕES E ABATIMENTOS|":38,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|DEVOLUÇÕES E ABATIMENTOS|DEVOLUÇÕES E ABATIMENTOS|DEVOLUÇÕES E ABATIMENTOS":39,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|DEVOLUÇÕES E ABATIMENTOS|DEVOLUÇÕES E ABATIMENTOS|DESISTÊNCIA DE CONTRATO":40,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|DEVOLUÇÕES E ABATIMENTOS|DEVOLUÇÕES E ABATIMENTOS|ABATIMENTOS":41,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS||":42,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|":43,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|IMPOSTOS":44,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|ISS S/VENDA":45,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|PIS S/VENDA":46,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|COFINS S/VENDA":47,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|CSLL S/VENDA":48,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|IRPJ S/VENDA":49,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|AFETAÇÃO S/RECEBIMENTO DE VENDA":50,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|REGIME ESPECIAL DE TRIBUTAÇÃO (RET)":51,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|PARCELAMENTOS DE TRIBUTOS":52,"CUSTOS DE OBRA|||":53,"CUSTOS DE OBRA|CUSTOS DE OBRA||":54,"CUSTOS DE OBRA|CUSTOS DE OBRA|CUSTOS DE OBRA|":55,"CUSTOS DE OBRA|CUSTOS DE OBRA|CUSTOS DE OBRA|CUSTOS DE OBRA":56,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA||":57,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INFRAESTRUTURA DE OBRA|":58,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INFRAESTRUTURA DE OBRA|INFRAESTRUTURA DE OBRA":59,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|":60,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|TERRENO":61,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|COMPRA DO TERRENO":62,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|DOCUMENTAÇÃO E TAXAS":63,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|TAXAS E IMPOSTOS":64,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|LIMPEZA DO TERRENO":65,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|TERRAPLANAGEM":66,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|TERRENO|MATERIAL DE APLICAÇÃO DE TERRAPLANAGEM":67,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|":68,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|INCORPORAÇÃO":69,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|CONSTITUIÇÃO DA EMPRESA":70,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|ESCRITURA PARA REGISTRO":71,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|CERTIDÕES":72,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|LICENÇAS AMBIENTAIS":73,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|AUDIÊNCIA PÚBLICA":74,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|LICENÇAS DE OBRA":75,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|ESTUDO RARIMA":76,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|":77,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETOS":78,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO DE ARQUITETURA":79,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO DE MEIO-AMBIENTE":80,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO SEGURANÇA DO TRABALHO":81,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO ELÉTRICO":82,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO DE SONDAGEM":83,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO ESTRUTURAL":84,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO DE AGUA/ESGOTO":85,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO DE DRENAGEM":86,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO DE PAISAGISMO":87,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO CORPO DE BOMBEIROS":88,"EPI|||":89,"EPI|EPI||":90,"EPI|EPI|EPI|":91,"EPI|EPI|EPI|EPI":92,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL||":93,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|CONSTRUÇÃO CIVIL|":94,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|CONSTRUÇÃO CIVIL|CONSTRUÇÃO CIVIL":95,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|":96,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|MATERIAL DE CONSTRUÇÃO":97,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|CIMENTO E CAL":98,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|AREIA, BRITA E AGREGADOS":99,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|BLOCOS, TIJOLOS E PRÉ-MOLDADOS":100,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|MADEIRA E COMPENSADOS":101,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|FERRAGENS E AÇO":102,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|IMPERMEABILIZAÇÃO":103,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|INSUMOS DIVERSOS DE CONSTRUÇÃO":104,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|":105,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|MATERIAL ELÉTRICO":106,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|MATERIAL HIDRÁULICO":107,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|PINTURA":108,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|REVESTIMENTO":109,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|APOIO À OBRA|":110,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|APOIO À OBRA|ESTAÇÃO DE TRATAMENTO DE ESGOTO - ETE":111,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|PREPARAÇÃO DO TERRENO|":112,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|PREPARAÇÃO DO TERRENO|CALÇADAS":113,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|PREPARAÇÃO DO TERRENO|MEIO-FIO E SARGETA":114,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|APOIO À OBRA|ALMOXARIFADO DE OBRA":115,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|PREPARAÇÃO DO TERRENO|TERRAPLANAGEM":116,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|PREPARAÇÃO DO TERRENO|PAVIMENTAÇÃO":117,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|PREPARAÇÃO DO TERRENO|DRENAGEM":118,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|PAISAGISMO":119,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|PREPARAÇÃO DO TERRENO|TOPOGRAFIA":120,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|APOIO À OBRA|ÁGUA":121,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|ILUMINAÇÃO":122,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|INSTALAÇÕES E ACABAMENTOS|TELEFONIA":123,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|APOIO À OBRA|IRRIGAÇÃO":124,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|APOIO À OBRA|LIXEIRA":125,"TERCEIRIZAÇÃO OBRA|||":126,"TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA||":127,"TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|":128,"TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA":129,"TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|MÃO DE OBRA TERCEIRIZADA RECORRENTE":130,"TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZADOS POR EMPREITADAS/SERVIÇO":131,"TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|PRESTAÇÃO DE SERVIÇOS":132,"MÂO DE OBRA|||":133,"MÂO DE OBRA|MÂO DE OBRA||":134,"MÂO DE OBRA|MÂO DE OBRA|MÂO DE OBRA|":135,"MÂO DE OBRA|MÂO DE OBRA|MÂO DE OBRA|MÂO DE OBRA":136,"MÂO DE OBRA|MÂO DE OBRA|SALÁRIOS EQUIPE DE OBRA|":137,"MÂO DE OBRA|MÂO DE OBRA|SALÁRIOS EQUIPE DE OBRA|SALÁRIOS EQUIPE DE OBRA":138,"MÂO DE OBRA|MÂO DE OBRA|SALÁRIOS EQUIPE DE OBRA|SALÁRIOS":139,"MÂO DE OBRA|MÂO DE OBRA|SALÁRIOS EQUIPE DE OBRA|HORAS EXTRAS":140,"MÂO DE OBRA|MÂO DE OBRA|SALÁRIOS EQUIPE DE OBRA|DIÁRIAS":141,"MÂO DE OBRA|MÂO DE OBRA|SALÁRIOS EQUIPE DE OBRA|BONIFICAÇÃO POR MEDIÇÃO":142,"MÂO DE OBRA|MÂO DE OBRA|BENEFÍCIOS SALARIAIS|":143,"MÂO DE OBRA|MÂO DE OBRA|BENEFÍCIOS SALARIAIS|BENEFÍCIOS SALARIAIS":144,"MÂO DE OBRA|MÂO DE OBRA|BENEFÍCIOS SALARIAIS|VALE TRANSPORTE":145,"MÂO DE OBRA|MÂO DE OBRA|BENEFÍCIOS SALARIAIS|VALE ALIMENTAÇÃO / REFEIÇÃO":146,"MÂO DE OBRA|MÂO DE OBRA|BENEFÍCIOS SALARIAIS|CESTA BÁSICA":147,"MÂO DE OBRA|MÂO DE OBRA|BENEFÍCIOS SALARIAIS|PLANO DE SAÚDE":148,"MÂO DE OBRA|MÂO DE OBRA|BENEFÍCIOS SALARIAIS|UNIFORMES":149,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|":150,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|ENCARGOS TRABALHISTAS":151,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|INSS":152,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|FGTS":153,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|FÉRIAS":154,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|13º SALÁRIO":155,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|ENCARGOS RESCISÃO":156,"MÂO DE OBRA|MÂO DE OBRA|ENCARGOS TRABALHISTAS|CONTRIBUIÇÕES SINDICAIS":157,"SAC / PÓS OBRA|||":158,"SAC / PÓS OBRA|SAC / PÓS OBRA||":159,"SAC / PÓS OBRA|SAC / PÓS OBRA|SAC / PÓS OBRA|":160,"SAC / PÓS OBRA|SAC / PÓS OBRA|SAC / PÓS OBRA|SAC / PÓS OBRA":161,"SAC / PÓS OBRA|SAC / PÓS OBRA|MÃO DE OBRA PRÓPRIA (SAC)|":162,"SAC / PÓS OBRA|SAC / PÓS OBRA|MÃO DE OBRA PRÓPRIA (SAC)|MÃO DE OBRA PRÓPRIA (SAC)":163,"SAC / PÓS OBRA|SAC / PÓS OBRA|MÃO DE OBRA PRÓPRIA (SAC)|SALÁRIO FUNCIONÁRIO SAC":164,"SAC / PÓS OBRA|SAC / PÓS OBRA|MÃO DE OBRA PRÓPRIA (SAC)|ENCARGOS TRABALHISTAS PROPORCIONAIS":165,"SAC / PÓS OBRA|SAC / PÓS OBRA|MÃO DE OBRA PRÓPRIA (SAC)|HORAS EXTRAS":166,"SAC / PÓS OBRA|SAC / PÓS OBRA|MÃO DE OBRA PRÓPRIA (SAC)|DIÁRIAS":167,"SAC / PÓS OBRA|SAC / PÓS OBRA|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO|":168,"SAC / PÓS OBRA|SAC / PÓS OBRA|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO":169,"SAC / PÓS OBRA|SAC / PÓS OBRA|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO|PEDREIRO TERCEIRIZADO":170,"SAC / PÓS OBRA|SAC / PÓS OBRA|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO|ELETRICISTA TERCEIRIZADO":171,"SAC / PÓS OBRA|SAC / PÓS OBRA|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO|ENCANADOR TERCEIRIZADO":172,"SAC / PÓS OBRA|SAC / PÓS OBRA|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO|PINTOR TERCEIRIZADO":173,"SAC / PÓS OBRA|SAC / PÓS OBRA|SERVIÇOS TERCEIRIZADOS DE MANUTENÇÃO|SERVIÇOS GERAIS DE MANUTENÇÃO":174,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|":175,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|MATERIAIS PARA MANUTENÇÃO":176,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|MATERIAIS ELÉTRICOS (MANUTENÇÃO)":177,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|MATERIAIS HIDRÁULICOS (MANUTENÇÃO)":178,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|ARGAMASSA, REJUNTE E PEQUENOS REPAROS":179,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|TINTAS E MATERIAIS DE PINTURA":180,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|PEÇAS DE REPOSIÇÃO":181,"SAC / PÓS OBRA|SAC / PÓS OBRA|MATERIAIS PARA MANUTENÇÃO|INSUMOS DIVERSOS PARA MANUTENÇÃO":182,"SAC / PÓS OBRA|SAC / PÓS OBRA|DESLOCAMENTOS E LOGÍSTICA DO SAC|":183,"SAC / PÓS OBRA|SAC / PÓS OBRA|DESLOCAMENTOS E LOGÍSTICA DO SAC|DESLOCAMENTOS E LOGÍSTICA DO SAC":184,"SAC / PÓS OBRA|SAC / PÓS OBRA|DESLOCAMENTOS E LOGÍSTICA DO SAC|COMBUSTÍVEL":185,"SAC / PÓS OBRA|SAC / PÓS OBRA|DESLOCAMENTOS E LOGÍSTICA DO SAC|TRANSPORTE/DESLOCAMENTO":186,"SAC / PÓS OBRA|SAC / PÓS OBRA|DESLOCAMENTOS E LOGÍSTICA DO SAC|FRETES":187,"CUSTO COM EQUIPAMENTOS|||":188,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS||":189,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|":190,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS":191,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|MANUTENÇÃO DE EQUIPAMENTOS DE OBRA":192,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|MANUTENÇÃO PREVENTIVA DE EQUIPAMENTOS":193,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|PEÇAS E COMPONENTES PARA EQUIPAMENTOS":194,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|MATERIAL DE USO E CONSUMO OBRA":195,"CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|CUSTO COM EQUIPAMENTOS|ALUGUEL DE EQUIPAMENTOS":196,"CUSTO COM VEÍCULOS|||":197,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS||":198,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|":199,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS":200,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|MANUTENÇÃO DE VEÍCULOS DE OBRA|":201,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|MANUTENÇÃO DE VEÍCULOS DE OBRA|MANUTENÇÃO DE VEÍCULOS DE OBRA":202,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|MANUTENÇÃO DE VEÍCULOS DE OBRA|MANUTENÇÃO PREVENTIVA":203,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|MANUTENÇÃO DE VEÍCULOS DE OBRA|REVISÕES PERIÓDICAS":204,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|MANUTENÇÃO DE VEÍCULOS DE OBRA|TROCA DE ÓLEO E FILTROS":205,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|MANUTENÇÃO DE VEÍCULOS DE OBRA|SERVIÇOS MECÂNICOS EM GERAL":206,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|COMBUSTÍVEL E LUBRIFICANTES|":207,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|COMBUSTÍVEL E LUBRIFICANTES|COMBUSTÍVEL E LUBRIFICANTES":208,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|MANUTENÇÃO DE VEÍCULOS DE OBRA|ABASTECIMENTO":209,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|COMBUSTÍVEL E LUBRIFICANTES|LUBRIFICANTES":210,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|PEÇAS E ACESSÓRIOS|":211,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|PEÇAS E ACESSÓRIOS|PEÇAS E ACESSÓRIOS":212,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|PEÇAS E ACESSÓRIOS|PEÇAS MECÂNICAS":213,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|PEÇAS E ACESSÓRIOS|PNEUS":214,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|PEÇAS E ACESSÓRIOS|ACESSÓRIOS DIVERSOS":215,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS|":216,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS":217,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS|IPVA":218,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS|LICENCIAMENTO":219,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS|SEGURO VEICULAR":220,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS|VISTORIAS":221,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|DESPESAS OBRIGATÓRIAS E DOCUMENTAIS|TAXAS E EMOLUMENTOS":222,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS|":223,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS":224,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS|MULTAS":225,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS|ESTACIONAMENTOS":226,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS|LAVAGEM E HIGIENIZAÇÃO":227,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS|GUINCHO":228,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|OUTRAS DESPESAS DE VEÍCULOS|OUTRAS DESPESAS":229,"FUNDO DE CAIXA|||":230,"FUNDO DE CAIXA|FUNDO DE CAIXA||":231,"FUNDO DE CAIXA|FUNDO DE CAIXA|FUNDO DE CAIXA|":232,"FUNDO DE CAIXA|FUNDO DE CAIXA|FUNDO DE CAIXA|FUNDO DE CAIXA":233,"OPERACIONAIS/ADM|||":234,"OPERACIONAIS/ADM|DESPESAS OPERACIONAIS||":235,"OPERACIONAIS/ADM|DESPESAS OPERACIONAIS|DESPESAS OPERACIONAIS|":236,"OPERACIONAIS/ADM|DESPESAS OPERACIONAIS|DESPESAS OPERACIONAIS|DESPESAS OPERACIONAIS":237,"OPERACIONAIS/ADM|OPERACIONAIS/ADM||":238,"OPERACIONAIS/ADM|OPERACIONAIS/ADM|OPERACIONAIS/ADM|":239,"OPERACIONAIS/ADM|OPERACIONAIS/ADM|OPERACIONAIS/ADM|OPERACIONAIS/ADM":240,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO||":241,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|":242,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO":243,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|AGUA E ESGOTOS":244,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|ENERGIA ELÉTRICA":245,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|TELEFONE MÓVEL":246,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|TELEFONE FIXO":247,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|INTERNET":248,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|CORREIOS MALOTES E SEDEX":249,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|SEGUROS PREDIAL/EQUIPAMENTOS":250,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|REVISTAS JORNAIS E ASSINATURAS":251,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|REFEIÇÕES E LANCHES":252,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|DESPESAS COM CARTÓRIO":253,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|CONFRATERNIZAÇÕES":254,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|IPTU":255,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|GAS":256,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|PLANO DE SAÚDE":257,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|COMPRAS P/ CASA":258,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|FARDAS E ACESSÓRIOS":259,"OPERACIONAIS/ADM|ALUGUÉIS||":260,"OPERACIONAIS/ADM|ALUGUÉIS|ALUGUÉIS|":261,"OPERACIONAIS/ADM|ALUGUÉIS|ALUGUÉIS|ALUGUÉIS":262,"OPERACIONAIS/ADM|ALUGUÉIS|ALUGUÉIS|IMÓVEIS":263,"OPERACIONAIS/ADM|ALUGUÉIS|ALUGUÉIS|CONDOMÍNIOS":264,"OPERACIONAIS/ADM|ALUGUÉIS|ALUGUÉIS|VEÍCULOS":265,"OPERACIONAIS/ADM|VIAGENS||":266,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|":267,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|VIAGENS":268,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|DIÁRIAS DE VIAGEM":269,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|HOTEL":270,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|PASSAGENS":271,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|ALIMENTAÇÃO":272,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|CONDUÇÃO/TRANSLADO":273,"OPERACIONAIS/ADM|VIAGENS|VIAGENS|DESP. GERAIS/VIAGENS":274,"OPERACIONAIS/ADM|MATERIAIS DE USO E CONSUMO||":275,"OPERACIONAIS/ADM|MATERIAIS DE USO E CONSUMO|MATERIAIS DE USO E CONSUMO|":276,"OPERACIONAIS/ADM|MATERIAIS DE USO E CONSUMO|MATERIAIS DE USO E CONSUMO|MATERIAIS DE USO E CONSUMO":277,"OPERACIONAIS/ADM|MATERIAIS DE USO E CONSUMO|MATERIAIS DE USO E CONSUMO|MATERIAL DE ESCRITÓRIO":278,"OPERACIONAIS/ADM|MATERIAIS DE USO E CONSUMO|MATERIAIS DE USO E CONSUMO|MATERIAIS DE HIGIENE E LIMPEZA":279,"OPERACIONAIS/ADM|MATERIAIS DE USO E CONSUMO|MATERIAIS DE USO E CONSUMO|XEROX E REPRODUÇÕES":280,"OPERACIONAIS/ADM|MATERIAIS DE USO E CONSUMO|MATERIAIS DE USO E CONSUMO|MATERIAL DE COPA E COZINHA":281,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES||":282,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|":283,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES":284,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|MANUTENÇÃO E CONSERVAÇÃO DE VEÍCULOS":285,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|COMBUSTÍVEIS E LUBRIFICANTES":286,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|SEGUROS DE VEÍCULOS":287,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|LICENCIAMENTO/ IPVA / MULTAS":288,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|ESTACIONAMENTOS":289,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|FRETES E CARREGOS":290,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|MOTO TÁXI":291,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|PEÇAS E ACESSÓRIOS":292,"OPERACIONAIS/ADM|INFORMÁTICA||":293,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|":294,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|INFORMÁTICA":295,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|IMPLANTAÇÃO DE SISTEMA":296,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|MATUTENÇÃO/HOSPEDAGEM DE SITES/SISTEMAS":297,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|MANUTENÇÃO DE EQUIPAMENTOS DE INFORMÁTICA":298,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|DESENVOLVIMENTO DE SITES/SISTEMAS":299,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|DOMÍNIO - SITE":300,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|SUPRIMENTOS E EQUIPAMENTOS":301,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS||":302,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|":303,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS":304,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|ASSESSORIA CONTÁBIL":305,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|ASSESSORIA JURÍDICA":306,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|ASSESSORIA E CONSUTORIA":307,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|AUDITORIA":308,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|OFFICE BOY":309,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|SEGURANÇA":310,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|TRANSPORTES":311,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|DESPACHANTE":312,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|ASSESSORIA IMOBILIRIA":313,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|SERVIÇOS DIVERSOS":314,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES||":315,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|":316,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES":317,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXAS COM CARTÓRIO":318,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA PMT":319,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA DE LOCALIZAÇÃO":320,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA SEFAZ":321,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA CREA":322,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA MARCAS/INPI":323,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA CORPO DE BOMBEIROS":324,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA MEIO-AMBIENTE":325,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXAS SINDICAL":326,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXAS DE LICENCIAMENTO DE SERVIÇO":327,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA TRIBUNAL DE JUSTIÇA":328,"OPERACIONAIS/ADM|MANUTENÇÃO/CONSTRUÇÃO/REPARO||":329,"OPERACIONAIS/ADM|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO/CONSTRUÇÃO/REPARO|":330,"OPERACIONAIS/ADM|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO/CONSTRUÇÃO/REPARO":331,"OPERACIONAIS/ADM|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO PREDIAL":332,"OPERACIONAIS/ADM|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MATERIAIS DE CONSTRUÇÃO":333,"OPERACIONAIS/ADM|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO/CONSTRUÇÃO/REPARO|MANUTENÇÃO DE MÁQUINAS E EQUIPAMENTOS":334,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS||":335,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALARIOS E ORDENADOS|":336,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALARIOS E ORDENADOS|SALARIOS E ORDENADOS":337,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|":338,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|SALÁRIOS ADM":339,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|SALÁRIOS FUNCIONÁRIOS ADM":340,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|HORAS EXTRAS ADM":341,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|GRATIFICAÇÕES ADM":342,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|":343,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|BENEFÍCIOS SALARIAIS ADM":344,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|VALE TRANSPORTE ADM":345,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|VALE ALIMENTAÇÃO / REFEIÇÃO ADM":346,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|CESTA BÁSICA ADM":347,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|PLANO DE SAÚDE ADM":348,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|UNIFORMES ADM":349,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|":350,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|ENCARGOS ADM":351,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|ENCARGOS TRABALHISTAS ADM":352,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|INSS ADM":353,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|FGTS ADM":354,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|FÉRIAS ADM":355,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|13º SALÁRIO ADM":356,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|ENCARGOS RESCISÃO ADM":357,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|CONTRIBUIÇÕES SINDICAIS ADM":358,"COMERCIAL|||":359,"COMERCIAL|COMERCIAL||":360,"COMERCIAL|COMERCIAL|COMERCIAL|":361,"COMERCIAL|COMERCIAL|COMERCIAL|COMERCIAL":362,"COMERCIAL|COMISSÃO||":363,"COMERCIAL|COMISSÃO|COMISSÃO|":364,"COMERCIAL|COMISSÃO|COMISSÃO|COMISSÃO":365,"COMERCIAL|COMISSÃO|COMISSÃO|INDICAÇÃO DE NEGÓCIOS":366,"COMERCIAL|COMISSÃO|COMISSÃO|COMISSÃO/CORRETORES":367,"COMERCIAL|COMISSÃO|COMISSÃO|COMISSÃO/IMOBILIÁRIAS":368,"COMERCIAL|COMISSÃO|COMISSÃO|COMISSÃO/COORDENADOR DE VENDAS":369,"COMERCIAL|COMISSÃO|COMISSÃO|COMISSÕES DIVERSAS":370,"COMERCIAL|COMISSÃO|COMISSÃO|REGISTRO FIRMA DE VENDEDORES":371,"COMERCIAL|COMISSÃO|COMISSÃO|PRÊMIO S/ VENDAS":372,"COMERCIAL|AÇÃO DE MERCADO||":373,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|":374,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|AÇÃO DE MERCADO":375,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|PATROCÍNIOS":376,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|CORTEZIA":377,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|ALUGUEL DE STAND (QUIOSQUE)":378,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|EVENTOS":379,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|CAMPANHAS DE VENDAS":380,"COMERCIAL|AÇÃO DE MERCADO|AÇÃO DE MERCADO|RELANÇAMENTO":381,"COMERCIAL|GRÁFICAS||":382,"COMERCIAL|GRÁFICAS|GRÁFICAS|":383,"COMERCIAL|GRÁFICAS|GRÁFICAS|GRÁFICAS":384,"COMERCIAL|GRÁFICAS|GRÁFICAS|FOLDERES, CARTAZES E IMPRESSOS":385,"COMERCIAL|GRÁFICAS|GRÁFICAS|CÓPIAS E PLOTAGENS":386,"COMERCIAL|GRÁFICAS|GRÁFICAS|CADERNOS E REVISTAS DE PROMOÇÕES":387,"COMERCIAL|GRÁFICAS|GRÁFICAS|ARTE/CRIAÇÃO/FOTOLITO E PRODUTORA":388,"MARKETING|||":389,"MARKETING|MARKETING||":390,"MARKETING|MARKETING|MARKETING|":391,"MARKETING|MARKETING|MARKETING|MARKETING":392,"MARKETING|MÍDIA||":393,"MARKETING|MÍDIA|MÍDIA|":394,"MARKETING|MÍDIA|MÍDIA|MÍDIA":395,"MARKETING|MÍDIA|MÍDIA|MÍDIA TV":396,"MARKETING|MÍDIA|MÍDIA|MÍDIA JORNAL":397,"MARKETING|MÍDIA|MÍDIA|PLACAS E OUTDOOR":398,"MARKETING|MÍDIA|MÍDIA|PAINEIS ELETRÉNICOS":399,"MARKETING|MÍDIA|MÍDIA|PANFLETAGEM":400,"MARKETING|MÍDIA|MÍDIA|REVISTAS ANÚNCIOS E ENCARTES":401,"MARKETING|MÍDIA|MÍDIA|VEICULAÇÃO":402,"MARKETING|MÍDIA|MÍDIA|MÍDIA INTERNET":403,"MARKETING|PROMOÇÕES||":404,"MARKETING|PROMOÇÕES|PROMOÇÕES|":405,"MARKETING|PROMOÇÕES|PROMOÇÕES|PROMOÇÕES":406,"MARKETING|PROMOÇÕES|PROMOÇÕES|DESCONTOS CONCEDIDOS":407,"MARKETING|PROMOÇÕES|PROMOÇÕES|BRINDES":408,"MARKETING|COMUNICAÇÃO VISUAL||":409,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|":410,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL":411,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|MAQUETE":412,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|CRACHÁ":413,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|PLACAS E PAINÉIS":414,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|ADESIVOS":415,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|DIVULGAÇÃO":416,"MARKETING|COMUNICAÇÃO VISUAL|COMUNICAÇÃO VISUAL|SERVIÇOS EM GERAIS":417,"MARKETING|LANÇAMENTO - EMPREENDIMENTO||":418,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|":419,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO":420,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|STAND DE VENDAS":421,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|MATERIAL PUBLICITÁRIO/FOLDERS/PANFLETOS":422,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|ILUMINAÇÃO E VISUALIZAÇÃO":423,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|SERVIÇO DE CERIMONIAL":424,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|BUFFET DE LANÇAMENTO":425,"MARKETING|LANÇAMENTO - EMPREENDIMENTO|LANÇAMENTO - EMPREENDIMENTO|DESPESAS COM PRESTADORES DE SERVIÇO":426,"DESPESAS FINANCEIRAS|||":427,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS||":428,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|":429,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS":430,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|TAXAS BANCÁRIAS":431,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|IOF":432,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|ENCARGOS FINANCEIROS":433,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|JUROS PAGOS OU INCORRIDOS":434,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|MULTAS PAGAS OU INCORRIDAS":435,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESCONTOS CONCEDIDOS":436,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|TARIFAS PIX":437,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|TARIFAS PAGAMENTO CLIENTE":438,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|TARIFAS CONTAS PROGRAMADAS":439,"RESULTADO NÃO OPERACIONAL|||":440,"RESULTADO NÃO OPERACIONAL|RESULTADO NÃO OPERACIONAL||":441,"RESULTADO NÃO OPERACIONAL|RESULTADO NÃO OPERACIONAL|RESULTADO NÃO OPERACIONAL|":442,"RESULTADO NÃO OPERACIONAL|RESULTADO NÃO OPERACIONAL|RESULTADO NÃO OPERACIONAL|RESULTADO NÃO OPERACIONAL":443,"RESULTADO NÃO OPERACIONAL|RECEITAS NÃO OPERACIONAIS||":444,"RESULTADO NÃO OPERACIONAL|RECEITAS NÃO OPERACIONAIS|RECEITAS NÃO OPERACIONAIS|":445,"RESULTADO NÃO OPERACIONAL|RECEITAS NÃO OPERACIONAIS|RECEITAS NÃO OPERACIONAIS|RECEITAS NÃO OPERACIONAIS":446,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)||":447,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS (+)|":448,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS (+)|INVESTIMENTOS (+)":449,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS MANUTENÇÃO (+)|":450,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS MANUTENÇÃO (+)|INVESTIMENTOS MANUTENÇÃO (+)":451,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS MANUTENÇÃO (+)|VENDA DE MÁQUINAS (+)":452,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS MANUTENÇÃO (+)|VENDA DE VEÍCULOS (+)":453,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS MANUTENÇÃO (+)|VENDA DE EQUIPAMENTOS (+)":454,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS EXPANSÃO (+)|":455,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS EXPANSÃO (+)|INVESTIMENTOS EXPANSÃO (+)":456,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (+)|INVESTIMENTOS EXPANSÃO (+)|VENDA DE TERRENOS (+)":457,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)||":458,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS (+)|":459,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS (+)|FINANCIAMENTOS (+)":460,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (+)|":461,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (+)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (+)":462,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (+)|APORTE DE CAPITAL (+)":463,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (+)|PAGAMENTO DE EMPRÉSTIMOS CONCEDIDOS A SÓCIOS (+)":464,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (+)|":465,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (+)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (+)":466,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (+)|EMPRÉSTIMO DE BANCOS (+)":467,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (+)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (+)|EMPRÉSTIMO DE TERCEIROS (+)":468,"RESULTADO NÃO OPERACIONAL|DESPESAS NÃO OPERACIONAIS||":469,"RESULTADO NÃO OPERACIONAL|DESPESAS NÃO OPERACIONAIS|DESPESAS NÃO OPERACIONAIS|":470,"RESULTADO NÃO OPERACIONAL|DESPESAS NÃO OPERACIONAIS|DESPESAS NÃO OPERACIONAIS|DESPESAS NÃO OPERACIONAIS":471,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)||":472,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS (-)|":473,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS (-)|INVESTIMENTOS (-)":474,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS MANUTENÇÃO (-)|":475,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS MANUTENÇÃO (-)|INVESTIMENTOS MANUTENÇÃO (-)":476,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS MANUTENÇÃO (-)|COMPRA DE MÁQUINAS (-)":477,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS MANUTENÇÃO (-)|COMPRA DE EQUIPAMENTOS (-)":478,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS MANUTENÇÃO (-)|OBRAS E REFORMAS (-)":479,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS EXPANSÃO (-)|":480,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS EXPANSÃO (-)|INVESTIMENTOS EXPANSÃO (-)":481,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS EXPANSÃO (-)|AQUISIÇÃO DE TERRENOS (-)":482,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS EXPANSÃO (-)|AQUISIÇÃO DE VEÍCULOS (-)":483,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)||":484,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS (-)|":485,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS (-)|FINANCIAMENTOS (-)":486,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|":487,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)":488,"FINANCIAMENTOS (-)|||":489,"FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)||":490,"FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|":491,"FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|RETIRADAS DE SÓCIOS (-)":492,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|DISTRIBUIÇÃO DE LUCROS (-)":493,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|":494,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)":495,"FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)||":496,"FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|":497,"FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|PAGAMENTO DE EMPRÉSTIMOS BANCÁRIOS (-)":498,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|AMORTIZAÇÃO DE EMPRÉSTIMOS BANCÁRIOS (-)":499,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|JUROS CHEQUE ESPECIAL":500,"(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS|IMPOSTOS|IMPOSTOS|MULTA POR ATRASO":501,"CUSTOS DE OBRA|CUSTOS E DESPESAS||":502,"CUSTOS DE OBRA|CUSTOS E DESPESAS|CUSTOS E DESPESAS|":503,"CUSTOS DE OBRA|CUSTOS E DESPESAS|CUSTOS E DESPESAS|CUSTOS E DESPESAS":504,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|INCORPORAÇÃO|SEGUROS DE RISCO":505,"CUSTOS DE OBRA|INFRAESTRUTURA DE OBRA|PROJETOS|PROJETO DE SEGURANÇA DO TRABALHO":506,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|MATERIAL DE CONSTRUÇÃO|PISOS/CERAMICAS":507,"CUSTOS DE OBRA|CONSTRUÇÃO CIVIL|APOIO À OBRA|MATERIAL E INSTALAÇÃO DE GÁS":508,"TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCEIRIZAÇÃO OBRA|TERCERIZADOS POR EMPREITADAS/SERVIÇO":509,"MÂO DE OBRA|MÂO DE OBRA|SALÁRIOS EQUIPE DE OBRA|ADICIONAIS":510,"CUSTO COM VEÍCULOS|CUSTO COM VEÍCULOS|COMBUSTÍVEL E LUBRIFICANTES|ABASTECIMENTO":511,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|SALARIOS E ORDENADOS":512,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|GRATIFICAÇÃO":513,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|FÉRIAS":514,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|13º SALÁRIO":515,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|ESTAGIÁRIOS":516,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|HORAS EXTRAS":517,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|SALÁRIOS ADM|DIÁRIAS ADM":518,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|INSS":519,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|FGTS":520,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|IMPOSTO DE RENDA":521,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|ENCARGOS RESCISÃO":522,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|ENCARGOS ADM|CONTRIBUIÇÃO SINDICAL E CONFEDERATIVA":523,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|VALE TRANSPORTE":524,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|VALE ALIMENTAÇÃO":525,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|PLANO DE SAÚDE":526,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|TREINAMENTOS-CURSOS E SEMINÁRIOS":527,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|CESTA BÁSICA":528,"OPERACIONAIS/ADM|SALARIOS E ORDENADOS|BENEFÍCIOS SALARIAIS ADM|MÉDICO DO TRABALHO":529,"OPERACIONAIS/ADM|ADMINISTRAÇÃO||":530,"OPERACIONAIS/ADM|ADMINISTRAÇÃO|ADMINISTRAÇÃO|":531,"OPERACIONAIS/ADM|ADMINISTRAÇÃO|ADMINISTRAÇÃO|ADMINISTRAÇÃO":532,"OPERACIONAIS/ADM|DESPESAS COM OCUPAÇÃO|DESPESAS COM OCUPAÇÃO|ENERGIA ELETRICA":533,"OPERACIONAIS/ADM|ALUGUÉIS|ALUGUÉIS|MÁQUINAS E EQUIPAMENTOS":534,"OPERACIONAIS/ADM|VEICULOS/TRANSPORTES|VEICULOS/TRANSPORTES|TÁXI/MOTO TÁXI":535,"OPERACIONAIS/ADM|INFORMÁTICA|INFORMÁTICA|MANUTENÇÃO DE EQUIPAMENOS DE INFORMÁTICA":536,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|ASSOCIAÇÕES DE CLASSE":537,"OPERACIONAIS/ADM|SERVIÇOS PRESTADOS|SERVIÇOS PRESTADOS|SEGURANÇAS":538,"OPERACIONAIS/ADM|DEPRECIAÇÕES||":539,"OPERACIONAIS/ADM|DEPRECIAÇÕES|DEPRECIAÇÕES|":540,"OPERACIONAIS/ADM|DEPRECIAÇÕES|DEPRECIAÇÕES|DEPRECIAÇÕES":541,"OPERACIONAIS/ADM|DEPRECIAÇÕES|DEPRECIAÇÕES|DEPRECIAÇÃO":542,"OPERACIONAIS/ADM|DEPRECIAÇÕES|DEPRECIAÇÕES|AMORTIZAÇÃO":543,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXAS DIVERSAS":544,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|IPTU":545,"OPERACIONAIS/ADM|TAXAS E CONTRIBUIÇÕES|TAXAS E CONTRIBUIÇÕES|TAXA OBRA":546,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|JUROS DE MORA":547,"DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|DESPESAS FINANCEIRAS|MULTA DE MORA":548,"RESULTADO NÃO OPERACIONAL|INVESTIMENTOS (-)|INVESTIMENTOS MANUTENÇÃO (-)|IMOBILIZADO (COMPRA ATIVO)":549,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|RETIRADAS DE SÓCIOS (-)":550,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL PRÓPRIO (-)|EMPRÉSTIMOS A SÓCIOS (-)":551,"RESULTADO NÃO OPERACIONAL|FINANCIAMENTOS (-)|FINANCIAMENTOS EM CAPITAL DE TERCEIROS (-)|PAGAMENTO DE EMPRÉSTIMOS BANCÁRIOS (-)":552};
+
+// ── FLUXO DE CAIXA ────────────────────────────────────────────────────
+
+var FX_SIGLA=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+var FX_NUM  =["01","02","03","04","05","06","07","08","09","10","11","12"];
+
+function renderFluxo(){
+  var ref    = F.fluxo.ref;
+  var keyFn  = ref==="venc" ? MKEYV : MKEY;
+
+  // Popula select de ano uma vez so
+  var anoEl = document.getElementById("f-fluxo-ano");
+  if(anoEl && !anoEl.dataset.ready){
+    var anos = uniq([].concat(SAIDA,ENTRADA).map(function(x){
+      return ref==="venc" ? (x.ano_venc ? String(x.ano_venc) : null)
+                          : (x.ano_pag  ? String(x.ano_pag)  : null);
+    }).filter(Boolean)).sort().reverse();
+    if(anos.length){
+      anoEl.innerHTML = anos.map(function(a){
+        return "<option value='"+a+"'>"+a+"</option>";
+      }).join("");
+      anoEl.dataset.ready = "1";
+      // Restaura o ano salvo em F (selecionado antes da reconstrução)
+      if(F.fluxo.ano && anos.indexOf(F.fluxo.ano) !== -1) anoEl.value = F.fluxo.ano;
+    }
+  }
+  // Salva o ano atual em F para persistência entre trocas de aba
+  if(anoEl && anoEl.value) F.fluxo.ano = anoEl.value;
+  var anoSel = parseInt(anoEl ? anoEl.value : "2026") || 2026;
+
+  // Filtra CC e ano
+  var d = fCC(SAIDA,   F.fluxo.cc).filter(function(x){
+    return ref==="venc" ? x.ano_venc===anoSel : x.ano_pag===anoSel;
+  });
+  var r = fCC(ENTRADA, F.fluxo.cc).filter(function(x){
+    return ref==="venc" ? x.ano_venc===anoSel : x.ano_pag===anoSel;
+  });
+
+  // 12 meses fixos do ano selecionado
+  var meses = FX_NUM.map(function(n){ return anoSel+"-"+n; });
+  function gM(arr,m){ return arr.filter(function(x){ return keyFn(x)===m; }); }
+  var tD=sum(d), tR=sum(r);
+
+  // KPIs
+  var kEl = document.getElementById("kpis-fluxo"); if(!kEl) return;
+  kEl.innerHTML = "";
+  addKpi(kEl,"vg","Total Entradas",FMT(tR),r.length+" registros","var(--green)");
+  addKpi(kEl,"vr","Total Saídas",FMT(tD),d.length+" registros","var(--red)");
+  addKpi(kEl,tR-tD>=0?"vg":"vr","Saldo",FMT(tR-tD),"",tR-tD>=0?"var(--green)":"var(--red)");
+  addKpi(kEl,"vb","Meses com dados",
+    ""+meses.filter(function(m){ return sum(gM(r,m))+sum(gM(d,m))>0; }).length,
+    "De "+anoSel,"");
+  addKpi(kEl,"vgold","Centros",
+    ""+uniq(d.map(function(x){return x.cc;}).filter(Boolean)).length,"Distintos","");
+
+  // Grafico 12 meses fixos
+  var lbls = FX_SIGLA.map(function(s){ return s+"/"+String(anoSel).slice(2); });
+  mkBar("ch-fluxo", lbls, [
+    {label:"Entradas",data:meses.map(function(m){return sum(gM(r,m));}),backgroundColor:"rgba(27,94,59,.85)",borderRadius:0},
+    {label:"Saidas",  data:meses.map(function(m){return sum(gM(d,m));}),backgroundColor:"rgba(192,57,43,.85)",borderRadius:0}
+  ]);
+
+  // Barra de saldo mensal abaixo do grafico
+  var sbEl = document.getElementById("saldo-bar");
+  if(sbEl){
+    sbEl.innerHTML = meses.map(function(m,i){
+      var ent=sum(gM(r,m)), sai=sum(gM(d,m)), sal=ent-sai;
+      var tem = ent>0||sai>0;
+      var cor = !tem ? "#9CA3AF" : sal>=0 ? "#0F7A4A" : "#1E5A8A";
+      return "<div class='saldo-bar-item'>"
+        +"<div class='saldo-bar-lbl'>"+FX_SIGLA[i]+"</div>"
+        +"<div class='saldo-bar-val' style='color:"+cor+"'>"+(tem ? FMT(sal) : "&#8212;")+"</div>"
+        +"</div>";
+    }).join("");
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // Tabela Fluxo de Caixa — Formato DRE
+  // ═══════════════════════════════════════════════════════════════════
+  var tbl = document.getElementById("fluxo-tbl"); if(!tbl) return;
+  var nMes = FX_SIGLA.map(function(s){ return s+"/"+String(anoSel).slice(2); });
+
+  // Estilos botão toggle
+  var TLT="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"
+         +"width:14px;height:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);"
+         +"font-size:9px;margin-right:4px;vertical-align:middle;user-select:none;flex-shrink:0";
+
+  function uid(){ return (Date.now()%1e9+Math.random()*999999|0).toString(36); }
+
+  // Célula de valor mensal
+  //  - v=0 em fundo escuro: traço branco translúcido
+  //  - v=0 em fundo claro: traço cinza
+  //  - v!=0 em fundo escuro: verde claro / vermelho claro (alto contraste)
+  //  - v!=0 em fundo claro:  verde escuro / vermelho escuro
+  function cv(v, isNeg, darkBg){
+    if(v===0){
+      var nc = darkBg ? "rgba(255,255,255,0.35)" : "#BBBBBB";
+      return "<td class='nr' style='color:"+nc+"'>&#8212;</td>";
+    }
+    var c;
+    if(darkBg){
+      c = isNeg ? "#FFC4C4" : "#B8F0D0";
+    } else {
+      c = isNeg ? "#1E5A8A" : "#0F7A4A";
+    }
+    var prefix = isNeg ? "\u2212 " : "";
+    var weight = darkBg ? ";font-weight:600" : "";
+    return "<td class='nr' style='color:"+c+weight+"'>"+prefix+FMT(Math.abs(v))+"</td>";
+  }
+
+  // Célula de valor de RESULTADO (fundo escuro, cor segue sinal matemático)
+  function cvRes(v, isFinal){
+    if(v===0) return "<td class='nr' style='color:rgba(255,255,255,0.35);font-weight:700'>&#8212;</td>";
+    var c = v>=0 ? "#4BE08A" : "#F17C6C";
+    var prefix = v<0 ? "\u2212 " : "";
+    return "<td class='nr' style='font-weight:700;color:"+c+(isFinal?";font-size:13px":"")+"'>"+prefix+FMT(Math.abs(v))+"</td>";
+  }
+
+  // Botão toggle
+  function tb(id){
+    return "<span style='"+TLT+"' data-uid='"+id+"' onclick='toggleSec(this)'>&#8722;</span>";
+  }
+
+  // Soma de um bloco num mês específico (sem sinal — apenas valores brutos)
+  function somaMes(rows, m){ return sum(gM(rows,m)); }
+
+  // Soma com sinal: ENTRADA soma positivo, SAIDA soma negativo.
+  // Usada pelos blocos do DRE para que estornos em aba contrária
+  // cancelem corretamente dentro do bloco.
+  function somaMesSinal(rows, m){
+    return rows.filter(function(x){return (ref==="venc"?MKEYV(x):MKEY(x))===m;})
+               .reduce(function(s,x){return s + x.valor * (x.tipo==="ENTRADA"?1:-1);}, 0);
+  }
+
+  // Totais por mês — versão bruta (apenas positivos, não considera sinal de aba)
+  function linhaTotais(rows){
+    return meses.map(function(m){ return somaMes(rows,m); });
+  }
+
+  // Totais por mês com sinal (ENTRADA +, SAIDA −)
+  function linhaTotaisSinal(rows){
+    return meses.map(function(m){ return somaMesSinal(rows, m); });
+  }
+
+  // ── Filtragem por grupo (substring exato) e por classe
+  function porGrupo(arr, grupos){
+    var set = {}; grupos.forEach(function(g){ set[g]=true; });
+    return arr.filter(function(x){ return set[x.grupo]; });
+  }
+  function porClasse(arr, classes){
+    var set = {}; classes.forEach(function(c){ set[c]=true; });
+    return arr.filter(function(x){ return set[x.classe]; });
+  }
+
+  // ── Mapeamento dos blocos do DRE (usa nomes exatos do De-Para) ──
+  //
+  // Filosofia: o DRE deve FECHAR com o KPI de Saldo no topo.
+  //
+  // O KPI calcula: sum(ENTRADA) - sum(SAIDA), ou seja, soma tudo da aba
+  // RECEITAS como entrada e tudo da aba DESPESAS como saída.
+  //
+  // Para o DRE fechar, cada lançamento precisa entrar no bloco certo com o
+  // sinal correto. A regra que adotamos:
+  //
+  //   - A classificação em blocos é feita pelo GRUPO do lançamento
+  //     (independente de estar em RECEITAS ou DESPESAS no SIC), porque o
+  //     grupo define a natureza contábil (receita, dedução, custo, etc.).
+  //
+  //   - O sinal de cada lançamento dentro do bloco é dado pela ABA de origem:
+  //       * Lançamentos da aba RECEITAS contam positivo (+)
+  //       * Lançamentos da aba DESPESAS contam negativo (−)
+  //     Isso garante que qualquer estorno ou lançamento "do lado contrário"
+  //     na base seja refletido corretamente no bloco.
+  //
+  //   - Excluídos do DRE: CONTAS CONTÁBEIS e FUNDO DE CAIXA
+  //     (movimentações internas que não afetam o resultado).
+  //
+  //   - CÓDIGO LEGADO / INVÁLIDO e qualquer grupo desconhecido vão para o bloco
+  //     "Não Classificados" ao final, para dar visibilidade e fechar com o KPI.
+
+  // ── Mapeamento dos blocos do DRE — nova estrutura do De-Para ──
+  //
+  // GRUPOS oficiais (apenas 5 grupos hierárquicos):
+  //   • RECEITAS OPERACIONAIS         — entradas operacionais (com classes Receita Bruta, Receita Financeira, Outras Receitas)
+  //   • (-)DEDUÇÕES DAS RECEITAS OPERACIONAIS — impostos, devoluções
+  //   • CUSTOS DE OBRA                — custos diretos da obra (mão de obra, EPI, etc.)
+  //   • DESPESAS OPERACIONAIS         — despesas administrativas (Adm, Comercial, Marketing, Despesas Financeiras)
+  //   • RESULTADO NÃO OPERACIONAL     — financiamentos e investimentos (sub-classes (+) ou (-))
+  //
+  // CÓDIGO LEGADO / INVÁLIDO + classes "Revisar":
+  //   • Aba RECEITAS  → bloco "Outras Receitas" (dentro de Entradas)
+  //   • Aba DESPESAS  → bloco "Outras Despesas" (dentro de Despesas Operacionais)
+  //
+  // Sinal: aba RECEITAS = +1, aba DESPESAS = -1 (estornos cancelam corretamente)
+
+  var G_ENTRADAS    = ["RECEITAS OPERACIONAIS"];
+  var G_DEDUCOES    = ["(-)DEDUÇÕES DAS RECEITAS OPERACIONAIS"];
+  var G_CUSTOS      = ["CUSTOS DE OBRA"];
+  var G_ADMIN       = ["DESPESAS OPERACIONAIS"];
+  var G_NAOP        = ["RESULTADO NÃO OPERACIONAL"];
+  // Classes dentro de RESULTADO NÃO OPERACIONAL — separa por sinal explícito (+) ou (-)
+  var C_NAOP_REC    = ["FINANCIAMENTOS (+)","INVESTIMENTOS (+)","RECEITAS NÃO OPERACIONAIS"];
+  var C_NAOP_DESP   = ["FINANCIAMENTOS (-)","INVESTIMENTOS (-)","DESPESAS NÃO OPERACIONAIS"];
+  // Marcadores que indicam código legado/inválido — não fica em "Não Classificados",
+  // entra em "Outras Receitas" ou "Outras Despesas" conforme a aba de origem.
+  var REGEX_LEGADO  = /(LEGADO|INV[ÁA]LID|REVISAR)/i;
+
+  // Retorna +1 se o lançamento entra no bloco com sinal positivo, -1 se negativo.
+  // Sinal é determinado pela aba de origem.
+  function sinalLanc(x){ return x.tipo === "ENTRADA" ? 1 : -1; }
+
+  // Adiciona campo sinalizado (val * sinal) para facilitar soma posterior.
+  // Os arrays originais não são modificados.
+  function comSinal(arr){
+    return arr.map(function(x){
+      return Object.assign({}, x, { val_s: x.valor * sinalLanc(x) });
+    });
+  }
+
+  // Classificador: retorna o bloco do DRE para o lançamento.
+  // Códigos legado/inválido viram "Outras Receitas" (aba RECEITAS) ou
+  // "Outras Despesas" (aba DESPESAS) conforme a aba de origem.
+  function classificaBloco(x){
+    var g = x.grupo || "", c = x.classe || "";
+    // CÓDIGO LEGADO / classes "Revisar" → roteia para Outras Rec/Desp
+    if(REGEX_LEGADO.test(g) || REGEX_LEGADO.test(c)){
+      return x.tipo === "ENTRADA" ? "ENT_OUTRAS" : "ADM_OUTRAS";
+    }
+    if(G_ENTRADAS.indexOf(g) !== -1) return "ENT";
+    if(G_DEDUCOES.indexOf(g) !== -1) return "DED";
+    if(G_CUSTOS.indexOf(g)   !== -1) return "CUS";
+    if(G_ADMIN.indexOf(g)    !== -1) return "ADM";
+    if(G_NAOP.indexOf(g) !== -1){
+      if(C_NAOP_REC.indexOf(c)  !== -1) return "RNO_REC";
+      if(C_NAOP_DESP.indexOf(c) !== -1) return "RNO_DESP";
+      // Sem classe explícita (+)/(-) → usa aba de origem
+      return x.tipo === "ENTRADA" ? "RNO_REC" : "RNO_DESP";
+    }
+    return "NAO_CLASS";
+  }
+
+  var todos = r.concat(d);
+
+  // Distribui lançamentos nos blocos. Os "OUTRAS" são marcados para
+  // aparecerem como classe especial dentro de Entradas/DespOp.
+  var blocoEntradas = [], blocoDeducoes = [], blocoCustos = [], blocoAdmin = [];
+  var blocoRecNaoOp = [], blocoDespNaoOp = [], blocoNaoClass = [];
+
+  todos.forEach(function(x){
+    var b = classificaBloco(x);
+    if(b === "ENT_OUTRAS"){
+      // Reclassifica como "OUTRAS RECEITAS" para visualização — entra no bloco Entradas
+      var y = Object.assign({}, x, { grupo:"RECEITAS OPERACIONAIS", classe:"OUTRAS RECEITAS", _legado:true });
+      blocoEntradas.push(y);
+      return;
+    }
+    if(b === "ADM_OUTRAS"){
+      // Reclassifica como "OUTRAS DESPESAS" — entra no bloco Despesas Operacionais
+      var y = Object.assign({}, x, { grupo:"DESPESAS OPERACIONAIS", classe:"OUTRAS DESPESAS", _legado:true });
+      blocoAdmin.push(y);
+      return;
+    }
+    if     (b === "ENT")       blocoEntradas.push(x);
+    else if(b === "DED")       blocoDeducoes.push(x);
+    else if(b === "CUS")       blocoCustos.push(x);
+    else if(b === "ADM")       blocoAdmin.push(x);
+    else if(b === "RNO_REC")   blocoRecNaoOp.push(x);
+    else if(b === "RNO_DESP")  blocoDespNaoOp.push(x);
+    else if(b === "NAO_CLASS") blocoNaoClass.push(x);
+    // EXCLUIR: fica de fora
+  });
+
+  // ── Cálculo dos totais com sinal correto ──
+  // (somaMesSinal e linhaTotaisSinal já foram definidas acima)
+
+  // Entradas: valor "bruto" (soma como entrou) — apenas lançamentos em ENTRADA contribuem positivamente.
+  // Se houver um estorno em DESPESAS dentro do grupo de receita, ele DIMINUI a entrada.
+  var totEntradas  = linhaTotaisSinal(blocoEntradas);
+  // Deduções são despesas — representadas como valor POSITIVO na linha (o sinal "−" vem do operador).
+  // Se um lançamento de dedução vier em RECEITAS (estorno), ele DIMINUI a dedução.
+  // Convenção do cálculo: armazenamos com sinal negativo e depois fazemos `entradas - (-deducoes)`.
+  // Mais simples: totDeducoes representa o módulo das deduções (SAIDA positivas, ENTRADA negativas).
+  var totDeducoes  = linhaTotaisSinal(blocoDeducoes).map(function(v){ return -v; });
+  var totCustos    = linhaTotaisSinal(blocoCustos).map(function(v){ return -v; });
+  var totAdmin     = linhaTotaisSinal(blocoAdmin).map(function(v){ return -v; });
+  var totRecNaoOp  = linhaTotaisSinal(blocoRecNaoOp);
+  var totDespNaoOp = linhaTotaisSinal(blocoDespNaoOp).map(function(v){ return -v; });
+
+  // Contas de resultado
+  var recLiquida    = meses.map(function(_,i){ return totEntradas[i] - totDeducoes[i]; });
+  var margemContrib = meses.map(function(_,i){ return recLiquida[i]  - totCustos[i];   });
+  var resOp         = meses.map(function(_,i){ return margemContrib[i] - totAdmin[i]; });
+  var resNaoOp      = meses.map(function(_,i){ return totRecNaoOp[i] - totDespNaoOp[i]; });
+  var totNaoClass   = linhaTotaisSinal(blocoNaoClass);
+  var saldoFinal    = meses.map(function(_,i){ return resOp[i] + resNaoOp[i] + totNaoClass[i]; });
+
+  // Utilitário: total geral de uma série mensal
+  function totGeral(arr){ return arr.reduce(function(s,v){return s+v;},0); }
+
+  // ── Builders de linhas ──
+
+  // Cabeçalho de bloco (fx-L1): entrada ou saída, com total do mês.
+  // variant: "rec" | "ded" | "cus" | "adm" | "nor" | "nod" → aplica paleta do plano de contas
+  function linhaGrupo(sidToggle, label, rows, isNeg, variant){
+    var gid = uid();
+    var totaisSinal = linhaTotaisSinal(rows);
+    var totais = isNeg ? totaisSinal.map(function(v){return -v;}) : totaisSinal;
+    var cls = (isNeg ? " neg" : "") + (variant ? " fx-"+variant : "");
+    // Define cor de texto/destaque para o total no cabeçalho conforme variante
+    var corTot = "#B8F0D0";  // padrão verde claro (fx-rec)
+    if(variant === "ded" || variant === "cus" || variant === "adm") corTot = "#FFC4C4";
+    if(variant === "nor") corTot = "#C9DDF4";
+    if(variant === "nod") corTot = "#F4DFA8";
+    var h = "<tr class='fx-L1"+cls+" sec-"+sidToggle+"'><td>"+tb(gid)+escHTML(label)+"</td>";
+    totais.forEach(function(v){ h += cv(v, isNeg, true); });
+    var tot = totGeral(totais);
+    var prefix = isNeg && tot!==0 ? "\u2212 " : "";
+    h += "<td class='nr' style='font-weight:700;color:"+corTot+"'>"+prefix+FMT(Math.abs(tot))+"</td></tr>";
+    return { html: h, gid: gid };
+  }
+
+  // Estilos de botão toggle escuro (para L1 com fundo escuro) e claro (L2/L3 fundos claros)
+  var TDK="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"
+         +"width:14px;height:14px;border:1px solid rgba(0,0,0,.2);background:rgba(0,0,0,.07);"
+         +"font-size:9px;margin-right:4px;vertical-align:middle;user-select:none;flex-shrink:0";
+  function tbDk(id){
+    return "<span style='"+TDK+"' data-uid='"+id+"' onclick='toggleSec(this)'>&#8722;</span>";
+  }
+
+  // Linhas de detalhe hierárquicas: Grupo → Classe → Categ → Subcategoria
+  // - rows = lançamentos do bloco filtrado
+  // - parentSids = lista de ids dos cabeçalhos ancestrais (para colapsar em cadeia)
+  // - isNeg = se é bloco de saída (cor vermelha)
+  // - hideFirstLevel = true quando o bloco já tem 1 grupo só e o cabeçalho L1
+  //   do bloco já mostra esse total (evita repetição); usado para Deduções.
+  // - firstLevel = nome do primeiro campo a agrupar ("grupo" ou "classe").
+  //   Para blocos não operacionais usamos "classe" como ponto de entrada.
+  function linhasDetalhe(rows, parentSids, isNeg, firstLevel, variant){
+    firstLevel = firstLevel || "grupo";
+    var levels;
+    if(firstLevel === "classe"){
+      levels = ["classe","categ","sub"];
+    } else {
+      levels = ["grupo","classe","categ","sub"];
+    }
+
+    var cls = (isNeg ? " neg" : "") + (variant ? " fx-"+variant : "");
+    var secBase = parentSids.map(function(s){return "sec-"+s;}).join(" ");
+    var h = "";
+
+    // Renderiza um nível recursivamente
+    function renderLevel(subset, lvIdx, parentIds, pads){
+      if(lvIdx >= levels.length) return "";
+      var campo = levels[lvIdx];
+      var buckets = grpBy(subset, campo);
+      var keys = Object.keys(buckets).sort();
+      var innerHtml = "";
+      var secAncestrais = parentIds.map(function(s){return "sec-"+s;}).join(" ");
+      var temFilhosAbaixo = (lvIdx + 1) < levels.length;
+
+      keys.forEach(function(k){
+        var nome = k || "(sem classificação)";
+        var filhos = subset.filter(function(x){return (x[campo]||"") === k;});
+        var totMesSinal = linhaTotaisSinal(filhos);
+        var totMes = isNeg ? totMesSinal.map(function(v){return -v;}) : totMesSinal;
+        var totG = totGeral(totMes);
+
+        var tid = uid();
+        var cssLv;
+        if(firstLevel === "grupo"){
+          cssLv = ["fx-L2","fx-L2","fx-L3","fx-L4"][lvIdx];
+        } else {
+          cssLv = ["fx-L2","fx-L3","fx-L4"][lvIdx];
+        }
+
+        var prefix = isNeg && totG!==0 ? "\u2212 " : "";
+        // Cor do total: usa as cores do plano de contas conforme variante e nível
+        var corTot;
+        if(variant === "rec"){
+          corTot = lvIdx === 0 ? "#1F6E43" : (lvIdx === 1 ? "#2C7A54" : "#4FAE74");
+        } else if(variant === "ded" || variant === "cus" || variant === "adm"){
+          corTot = lvIdx === 0 ? "#9C2B2B" : (lvIdx === 1 ? "#C13B3B" : "#E07070");
+        } else if(variant === "nor"){
+          corTot = lvIdx === 0 ? "#1E5BAA" : (lvIdx === 1 ? "#3D7AC2" : "#6A9AD8");
+        } else if(variant === "nod"){
+          corTot = lvIdx === 0 ? "#8A6610" : (lvIdx === 1 ? "#B8881A" : "#D6A93A");
+        } else {
+          corTot = isNeg ? "#1E5A8A" : "#0F7A4A";
+        }
+        var toggleHtml = temFilhosAbaixo ? tbDk(tid) : "<span style='display:inline-block;width:14px;margin-right:4px'></span>";
+
+        innerHtml += "<tr class='"+cssLv+cls+" "+secBase+" "+secAncestrais+"'><td style='padding-left:"+pads+"px'>"
+                    + toggleHtml + escHTML(nome) + "</td>";
+        totMes.forEach(function(v){ innerHtml += cv(v, isNeg, false); });
+        innerHtml += "<td class='nr' style='color:"+corTot+";font-weight:"+(lvIdx===0?"600":"500")+"'>"+prefix+FMT(Math.abs(totG))+"</td></tr>";
+
+        if(temFilhosAbaixo){
+          innerHtml += renderLevel(filhos, lvIdx + 1, parentIds.concat([tid]), pads + 16);
+        }
+      });
+
+      return innerHtml;
+    }
+
+    h += renderLevel(rows, 0, [], 20);
+    return h;
+  }
+
+  // Linha de conta de resultado (destacada — fundo escuro)
+  function linhaResultado(nome, serieMensal, isFinal){
+    var cl = isFinal ? " final" : "";
+    var h = "<tr class='fx-Res"+cl+"'><td>= "+escHTML(nome)+"</td>";
+    serieMensal.forEach(function(v){ h += cvRes(v, isFinal); });
+    h += cvRes(totGeral(serieMensal), isFinal);
+    h += "</tr>";
+    return h;
+  }
+
+  // Subtotal do bloco não operacional (fundo cinza escuro, entre L0 e L1)
+  function linhaSubtotal(nome, serieMensal){
+    var h = "<tr class='fx-Sub'><td>"+escHTML(nome)+"</td>";
+    serieMensal.forEach(function(v){ h += cvRes(v, false); });
+    h += cvRes(totGeral(serieMensal), false);
+    h += "</tr>";
+    return h;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // Monta a tabela
+  // ═══════════════════════════════════════════════════════════════════
+  var html = "<thead><tr><th style='min-width:280px'>Descrição</th>";
+  nMes.forEach(function(n){ html += "<th class='nr' style='min-width:80px'>"+n+"</th>"; });
+  html += "<th class='nr' style='min-width:95px'>Total</th></tr></thead><tbody>";
+
+  // ── Bloco: Entradas (verde) ──
+  var lEnt = linhaGrupo("_root", "(+) ENTRADAS", blocoEntradas, false, "rec");
+  html += lEnt.html;
+  html += linhasDetalhe(blocoEntradas, [lEnt.gid], false, "grupo", "rec");
+
+  // ── Bloco: Deduções (vermelho) ──
+  var lDed = linhaGrupo("_root", "(\u2212) DEDUÇÕES DAS RECEITAS OPERACIONAIS", blocoDeducoes, true, "ded");
+  html += lDed.html;
+  html += linhasDetalhe(blocoDeducoes, [lDed.gid], true, "grupo", "ded");
+
+  // = Receita Líquida
+  html += linhaResultado("RECEITA LÍQUIDA", recLiquida, false);
+
+  // ── Bloco: Custos (vermelho) ──
+  var lCus = linhaGrupo("_root", "(\u2212) CUSTOS", blocoCustos, true, "cus");
+  html += lCus.html;
+  html += linhasDetalhe(blocoCustos, [lCus.gid], true, "grupo", "cus");
+
+  // = Margem de Contribuição
+  html += linhaResultado("MARGEM DE CONTRIBUIÇÃO", margemContrib, false);
+
+  // ── Bloco: Administrativo / Despesas Operacionais (vermelho) ──
+  var lAdm = linhaGrupo("_root", "(\u2212) ADMINISTRATIVO", blocoAdmin, true, "adm");
+  html += lAdm.html;
+  html += linhasDetalhe(blocoAdmin, [lAdm.gid], true, "grupo", "adm");
+
+  // = Resultado Operacional
+  html += linhaResultado("RESULTADO OPERACIONAL", resOp, false);
+
+  // ── Bloco: Resultado Não Operacional (subtotal no cabeçalho) ──
+  html += linhaSubtotal("RESULTADO NÃO OPERACIONAL", resNaoOp);
+
+  var lRNO = linhaGrupo("_root", "(+) Receitas Não Operacionais", blocoRecNaoOp, false, "nor");
+  html += lRNO.html;
+  html += linhasDetalhe(blocoRecNaoOp, [lRNO.gid], false, "classe", "nor");
+
+  var lDNO = linhaGrupo("_root", "(\u2212) Despesas Não Operacionais", blocoDespNaoOp, true, "nod");
+  html += lDNO.html;
+  html += linhasDetalhe(blocoDespNaoOp, [lDNO.gid], true, "classe", "nod");
+
+  // ── Bloco: Não Classificados (auditoria — só aparece se houver lançamentos) ──
+  // Mostra ENTRADAS e SAIDAS separadamente para facilitar revisão.
+  if(blocoNaoClass.length > 0){
+    var naoClassEnt = blocoNaoClass.filter(function(x){return x.tipo==="ENTRADA";});
+    var naoClassSai = blocoNaoClass.filter(function(x){return x.tipo==="SAIDA";});
+
+    if(naoClassEnt.length > 0){
+      var lNCE = linhaGrupo("_root", "(?) Não Classificados — Entradas", naoClassEnt, false, "rec");
+      html += lNCE.html;
+      html += linhasDetalhe(naoClassEnt, [lNCE.gid], false, "grupo", "rec");
+    }
+    if(naoClassSai.length > 0){
+      var lNCS = linhaGrupo("_root", "(?) Não Classificados — Saídas", naoClassSai, true, "adm");
+      html += lNCS.html;
+      html += linhasDetalhe(naoClassSai, [lNCS.gid], true, "grupo", "adm");
+    }
+  }
+
+  // = Saldo Final do Mês
+  html += linhaResultado("SALDO FINAL DO MÊS", saldoFinal, true);
+
+  tbl.innerHTML = html + "</tbody>";
+}
+
+// Collapsa/expande linhas filhas - usa data-uid para evitar conflito de aspas
+function toggleSec(btn){
+  var uid  = btn.dataset.uid;
+  var open = btn.textContent==="\u2212";
+  btn.textContent = open ? "+" : "\u2212";
+  document.querySelectorAll(".sec-"+uid).forEach(function(row){
+    row.style.display = open ? "none" : "";
+  });
+}
+
+
+// ── CENTRO DE CUSTO ───────────────────────────────────────────────────
+function renderCC(){
+  var ref = F.cc.ref;
+  var ano = PER_ANO_VISUAL.cc || inferAnoVisual("cc");
+  var d = fPerMulti(SAIDA,   F.cc.per, ref, ano);
+  var r = fPerMulti(ENTRADA, F.cc.per, ref, ano);
+  var ccs = uniq([].concat(d,r).map(function(x){return x.cc;}).filter(Boolean)).sort();
+
+  // Calcular valores por CC uma única vez (evita múltiplos .filter())
+  var totD = sum(d);
+  var valCC = {};
+  ccs.forEach(function(cc){
+    valCC[cc] = {
+      ent: sum(r.filter(function(x){return x.cc===cc;})),
+      sai: sum(d.filter(function(x){return x.cc===cc;}))
+    };
+  });
+
+
+  // Saldo total geral
+  var totR   = sum(r);
+  var totD2  = sum(d);
+  var totSal = totR - totD2;   // saldo total com sinal
+  var basePct = totSal || 1;   // denominador com sinal → soma de todos = 100%
+
+  // Inclui lancamentos sem CC definido como "Sem CC"
+  // para que % de entradas e saidas fechem em 100%
+  var SEM_CC = "(Sem CC)";
+  var entSemCC = sum(r.filter(function(x){ return !x.cc; }));
+  var saiSemCC = sum(d.filter(function(x){ return !x.cc; }));
+  var listCC = ccs.slice(); // copia
+  var valCC2 = {};
+  listCC.forEach(function(cc){ valCC2[cc] = valCC[cc]; });
+  if(entSemCC > 0 || saiSemCC > 0){
+    listCC.push(SEM_CC);
+    valCC2[SEM_CC] = { ent: entSemCC, sai: saiSemCC };
+  }
+
+  // % de impacto: divide pelo saldo total COM sinal → soma exata = 100%
+  // Regra de cor: % positiva → vermelho (piorou ou era o problema)
+  //               % negativa → verde (amenizou ou contribuiu positivamente)
+  //               % zero     → neutro
+  function pctImpacto(salCC){
+    var v = salCC / basePct * 100;
+    return (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+  }
+  // Cor depende do sinal do saldo do CC:
+  // salCC > 0 → verde  (saldo positivo: amenizou resultado negativo ou contribuiu para positivo)
+  // salCC < 0 → vermelho (saldo negativo: piorou resultado negativo ou prejudicou resultado positivo)
+  function impactoCor(salCC){
+    if(Math.abs(salCC) < 0.01) return "var(--ink3)";
+    return salCC > 0 ? "var(--green)" : "var(--red)";
+  }
+  function impactoBg(salCC){
+    if(Math.abs(salCC) < 0.01) return "transparent";
+    return salCC > 0 ? "#E6F4ED" : "#E8F0F7";
+  }
+
+  var totEntradas = totR  || 1;
+  var totSaidas   = totD2 || 1;
+
+  // Cards — mostra apenas CCs com nome definido (exclui "Sem CC" nos cards)
+  var cards = document.getElementById("cc-cards"); if(!cards) return;
+  cards.innerHTML = listCC.map(function(cc){
+    var ent=valCC2[cc].ent, sai=valCC2[cc].sai, sal=ent-sai;
+    var cor = impactoCor(sal);
+    var pct = pctImpacto(sal);
+    return "<div class='cc-card "+(sal>=0?"l":"p")+"'>"+
+      "<div class='cc-nm' title='"+escHTML(cc)+"'>"+escHTML(cc)+"</div>"+
+      "<div class='cc-sal "+(sal>=0?"pos":"neg")+"'>"+FMT(sal)+"</div>"+
+      "<div class='cc-det'>"+
+        "<span>&#8593; "+FMT(ent)+"</span>"+
+        "<span>&#8595; "+FMT(sai)+"</span>"+
+        "<span style='margin-left:6px;font-size:10px;font-weight:700;color:"+cor+"'>"+pct+"</span>"+
+      "</div></div>";
+  }).join("");
+
+  // Grafico de barras (max 8 CCs com nome definido)
+  var bc = ccs.slice(0,8);
+  mkBar("ch-cc-bar", bc.map(function(cc){return cc.length>15?cc.slice(0,15)+"...":cc;}), [
+    {label:"Entradas", data:bc.map(function(cc){return valCC2[cc].ent;}), backgroundColor:"rgba(27,94,59,.8)",  borderRadius:0},
+    {label:"Saidas",   data:bc.map(function(cc){return valCC2[cc].sai;}), backgroundColor:"rgba(192,57,43,.8)", borderRadius:0}
+  ]);
+
+  // Donut de despesas por CC
+  var dCC = sortD(ccs.reduce(function(m,cc){m[cc]=valCC2[cc].sai;return m;},{})).slice(0,7);
+  mkDonut("ch-cc-donut",
+    dCC.map(function(e){return e[0].length>18?e[0].slice(0,18)+"...":e[0];}),
+    dCC.map(function(e){return e[1];}),
+    PAL_GRAF
+  );
+
+  // Tabela detalhada — inclui "Sem CC" se houver
+  var tbl = document.getElementById("cc-tbl"); if(!tbl) return;
+  tbl.innerHTML = "<thead><tr>"+
+    "<th style='text-align:left'>Centro de Custo</th>"+
+    "<th style='text-align:right'>Entradas</th>"+
+    "<th style='text-align:right;color:var(--ink3);font-weight:400;font-size:9px'>% Rec</th>"+
+    "<th style='text-align:right'>Saidas</th>"+
+    "<th style='text-align:right;color:var(--ink3);font-weight:400;font-size:9px'>% Desp</th>"+
+    "<th style='text-align:right'>Saldo</th>"+
+    "<th style='text-align:right'>% Impacto</th>"+
+    "</tr></thead><tbody>"+
+    listCC.map(function(cc){
+      var ent=valCC2[cc].ent, sai=valCC2[cc].sai, sal=ent-sai;
+      var pRec  = totR  > 0 ? (ent/totEntradas*100).toFixed(1)+"%" : "0.0%";
+      var pDesp = totD2 > 0 ? (sai/totSaidas  *100).toFixed(1)+"%" : "0.0%";
+      var pImp  = pctImpacto(sal);
+      var corImp = impactoCor(sal);
+      var bgImp  = impactoBg(sal);
+      var isSemCC = cc === SEM_CC;
+      return "<tr"+(isSemCC?" style='opacity:.75;font-style:italic'":"")+">" +
+        "<td>"+escHTML(cc)+"</td>"+
+        "<td class='nr' style='color:var(--green)'>"+FMT(ent)+"</td>"+
+        "<td class='nr' style='color:var(--ink3);font-size:11px'>"+pRec+"</td>"+
+        "<td class='nr' style='color:var(--red)'>"+FMT(sai)+"</td>"+
+        "<td class='nr' style='color:var(--ink3);font-size:11px'>"+pDesp+"</td>"+
+        "<td class='nr' style='color:"+(sal>=0?"var(--green)":"var(--red)")+"'>"+FMT(sal)+"</td>"+
+        "<td class='nr' style='background:"+bgImp+";color:"+corImp+";font-weight:700;padding:7px 12px'>"+pImp+"</td>"+
+        "</tr>";
+    }).join("")+
+    "</tbody><tfoot><tr>"+
+    "<td>TOTAL</td>"+
+    "<td class='nr' style='color:var(--green)'>"+FMT(totR)+"</td>"+
+    "<td class='nr' style='color:var(--ink3);font-size:11px'>100%</td>"+
+    "<td class='nr' style='color:var(--red)'>"+FMT(totD2)+"</td>"+
+    "<td class='nr' style='color:var(--ink3);font-size:11px'>100%</td>"+
+    "<td class='nr' style='color:"+(totSal>=0?"var(--green)":"var(--red)")+"'>"+FMT(totSal)+"</td>"+
+    "<td class='nr' style='font-weight:700;color:var(--ink3)'>100%</td>"+
+    "</tr></tfoot>";
+}
+
+function renderAnalitico(arr, ref, elKpis, elHier, elForn, fpId, fpTi, fpCo, chEvo, isRec, limN, ano){
+  var tV   = sum(arr);
+  var cor  = isRec ? "var(--green)" : "var(--red)";
+  var pal  = isRec ? PAL_REC : PAL_DESP;
+  var tipo = isRec ? "ENTRADA" : "SAIDA";
+  var keyFn = ref==="venc" ? MKEYV : MKEY;
+  limN = limN || 15;
+
+  // Meses com dados (para média mensal — só meses ativos contam)
+  var mesesAn = uniq(arr.map(keyFn).filter(Boolean)).sort();
+  var nMeses  = Math.max(mesesAn.length, 1);
+  var media   = tV / nMeses;
+  var mediaLbl = isRec ? "Receita Média/Mês" : "Despesa Média/Mês";
+
+  // Meses do ano (Jan a Dez) — para o gráfico de evolução por grupo
+  var mesesAno = [];
+  for(var mi=1; mi<=12; mi++){
+    mesesAno.push((ano || (mesesAn[0] ? mesesAn[0].slice(0,4) : "")) + "-" + String(mi).padStart(2,"0"));
+  }
+
+  // KPIs
+  var kEl = document.getElementById(elKpis); if(!kEl) return;
+  kEl.innerHTML = "";
+  addKpi(kEl, isRec?"vg":"vr", isRec?"Total Receitas":"Total Despesas", FMT(tV), arr.length+" lançamentos", cor);
+  addKpi(kEl, "vgold", mediaLbl, FMT(media), "Média por mês ("+nMeses+" mes"+(nMeses>1?"es":"")+")", cor);
+  addKpi(kEl, "vb", "Grupos", ""+uniq(arr.map(function(x){return x.grupo;})).length, "Distintos", "");
+  addKpi(kEl, "vb", isRec?"Clientes":"Fornecedores", ""+uniq(arr.map(function(x){return x.fornec;})).length, "Distintos", "");
+  addKpi(kEl, "",   "C. Custo", ""+uniq(arr.map(function(x){return x.cc;})).length, "Distintos", "");
+
+  // Hierarquia
+  var tree = buildTree(arr);
+  renderHier(elHier, tree, tree[0]?tree[0].val:1, pal);
+
+  // Barras de fornecedor/cliente com drill
+  renderFornBars(elForn, arr, fpId, fpTi, fpCo, limN, cor, tipo);
+
+  // Evolução por grupo (Jan a Dez do ano)
+  var grps = sortD(grpBy(arr,"grupo")).slice(0,6).map(function(e){return e[0];});
+  mkBar(chEvo, mesesAno.map(MLBL), grps.map(function(g,i){
+    return {
+      label: g.length>22 ? g.slice(0,22)+"..." : g,
+      data: mesesAno.map(function(m){
+        return sum(fPer(arr.filter(function(r){return r.grupo===g;}), m, ref));
+      }),
+      backgroundColor: PAL_GRAF[i],
+      borderRadius: 0
+    };
+  }));
+}
+
+function renderDesp(){
+  // Base filtrada: período + obra + grupo (SEM fornecedor ainda — pra popular o select)
+  var ano = PER_ANO_VISUAL.desp || inferAnoVisual("desp");
+  var dBase = fCC(fPerMulti(SAIDA, F.desp.per, F.desp.ref, ano), F.desp.cc);
+  if(F.desp.grp) dBase = dBase.filter(function(r){return r.grupo===F.desp.grp;});
+
+  // Popula select de Fornecedor com a base filtrada (exceto pelo próprio fornecedor)
+  var selForn = document.getElementById("f-desp-forn");
+  if(selForn){
+    var forns = uniq(dBase.map(function(x){return x.fornec;}).filter(Boolean)).sort();
+    var cur = F.desp.forn;
+    selForn.innerHTML = "<option value=''>Todos ("+forns.length+")</option>"
+      + forns.map(function(f){ return "<option value='"+escHTML(f)+"'"+(f===cur?" selected":"")+">"+escHTML(f)+"</option>"; }).join("");
+  }
+
+  // Aplica filtro de fornecedor (afeta tudo: KPIs, hierarquia, top, evolução)
+  var d = F.desp.forn ? dBase.filter(function(r){return r.fornec===F.desp.forn;}) : dBase;
+
+  var lim = F.desp.topN || 10;
+  // Sincroniza estado visual dos 3 botões Top
+  ["10","50","100"].forEach(function(n){
+    var b = document.getElementById("btn-desp-top"+n);
+    if(b) b.classList.toggle("on", lim === parseInt(n));
+  });
+  renderAnalitico(d, F.desp.ref, "kpis-desp","desp-hier","desp-forn","fp-desp","fp-desp-title","fp-desp-content","ch-desp-evo", false, lim, ano);
+}
+
+function renderRec(){
+  var ano = PER_ANO_VISUAL.rec || inferAnoVisual("rec");
+  var rBase = fCC(fPerMulti(ENTRADA, F.rec.per, F.rec.ref, ano), F.rec.cc);
+  if(F.rec.grp) rBase = rBase.filter(function(r){return r.grupo===F.rec.grp;});
+
+  // Popula select de Cliente
+  var selCli = document.getElementById("f-rec-cli");
+  if(selCli){
+    var clis = uniq(rBase.map(function(x){return x.fornec;}).filter(Boolean)).sort();
+    var cur = F.rec.cli;
+    selCli.innerHTML = "<option value=''>Todos ("+clis.length+")</option>"
+      + clis.map(function(c){ return "<option value='"+escHTML(c)+"'"+(c===cur?" selected":"")+">"+escHTML(c)+"</option>"; }).join("");
+  }
+
+  var r = F.rec.cli ? rBase.filter(function(x){return x.fornec===F.rec.cli;}) : rBase;
+
+  var lim = F.rec.topN || 10;
+  ["10","50","100"].forEach(function(n){
+    var b = document.getElementById("btn-rec-top"+n);
+    if(b) b.classList.toggle("on", lim === parseInt(n));
+  });
+  renderAnalitico(r, F.rec.ref, "kpis-rec","rec-hier","rec-forn","fp-rec","fp-rec-title","fp-rec-content","ch-rec-evo", true, lim, ano);
+}
+
+// ── LANÇAMENTOS ───────────────────────────────────────────────────────
+// ── PREVISÃO DE CAIXA ─────────────────────────────────────────────────
+function renderPrev(){
+
+  // Popula select de ano dinamicamente
+  var anoEl = document.getElementById("f-prev-ano");
+  if(anoEl && !anoEl.dataset.ready){
+    var anos = uniq([].concat(SAIDA,ENTRADA).map(function(x){
+      var ap = x.ano_pag  ? String(x.ano_pag)  : null;
+      var av = x.ano_venc ? String(x.ano_venc) : null;
+      return ap || av;
+    }).filter(Boolean)).sort().reverse();
+    if(anos.length){
+      anoEl.innerHTML = anos.map(function(a){
+        return "<option value='"+a+"'>"+a+"</option>";
+      }).join("");
+      anoEl.dataset.ready = "1";
+      // Restaura o ano salvo em F (selecionado antes da reconstrução)
+      if(F.prev.ano && anos.indexOf(F.prev.ano) !== -1) anoEl.value = F.prev.ano;
+    }
+  }
+  // Salva o ano atual em F para persistência entre trocas de aba
+  if(anoEl && anoEl.value) F.prev.ano = anoEl.value;
+  var anoSel = parseInt(anoEl ? anoEl.value : "2026") || 2026;
+
+  // Filtra por obra
+  var desp  = fCC(SAIDA,   F.prev.cc);
+  var rec   = fCC(ENTRADA, F.prev.cc);
+
+  // 12 meses fixos
+  var meses = FX_NUM.map(function(n){ return anoSel+"-"+n; });
+
+  // Para cada mês calcula os 4 valores:
+  // PAGO:       saidas com mes_pag == mes do ano
+  // A_PAGAR:    saidas com mes_venc == mes do ano E sem mes_pag
+  // RECEBIDO:   entradas com mes_pag == mes do ano
+  // A_RECEBER:  entradas com mes_venc == mes do ano E sem mes_pag
+
+  function keyPag(r, m){
+    if(!r.mes_pag || !r.ano_pag) return false;
+    return (r.ano_pag+"-"+String(r.mes_pag).padStart(2,"0")) === m;
+  }
+  function keyVenc(r, m){
+    if(!r.mes_venc || !r.ano_venc) return false;
+    return (r.ano_venc+"-"+String(r.mes_venc).padStart(2,"0")) === m;
+  }
+  function emAberto(r){ return !r.mes_pag; }
+
+  // Pre-computa os valores dos 12 meses
+  var dados = meses.map(function(m){
+    var pago      = sum(desp.filter(function(r){ return keyPag(r,m);                   }));
+    var aPagar    = sum(desp.filter(function(r){ return keyVenc(r,m) && emAberto(r);   }));
+    var recebido  = sum(rec.filter( function(r){ return keyPag(r,m);                   }));
+    var aReceber  = sum(rec.filter( function(r){ return keyVenc(r,m) && emAberto(r);   }));
+    // Saldo do mes = entradas totais - saidas totais (previstas + efetivas)
+    var saldoMes  = (recebido + aReceber) - (pago + aPagar);
+    return { pago:pago, aPagar:aPagar, recebido:recebido, aReceber:aReceber, saldo:saldoMes };
+  });
+
+  // Totais gerais para KPIs
+  var totPago     = dados.reduce(function(s,d){ return s+d.pago;     },0);
+  var totAPagar   = dados.reduce(function(s,d){ return s+d.aPagar;   },0);
+  var totRecebido = dados.reduce(function(s,d){ return s+d.recebido; },0);
+  var totAReceber = dados.reduce(function(s,d){ return s+d.aReceber; },0);
+  var saldoFinal  = (totRecebido+totAReceber) - (totPago+totAPagar);
+
+  // KPIs
+  var kEl = document.getElementById("kpis-prev"); if(!kEl) return;
+  kEl.innerHTML = "";
+  addKpi(kEl,"vg", "Recebido",   FMT(totRecebido), "Ja entrou no caixa",      "var(--green)");
+  addKpi(kEl,"vg", "A Receber",  FMT(totAReceber), "Previsto a entrar",       "var(--green)");
+  addKpi(kEl,"vr", "Pago",       FMT(totPago),     "Ja saiu do caixa",        "var(--red)");
+  addKpi(kEl,"vr", "A Pagar",    FMT(totAPagar),   "Previsto a sair",         "var(--red)");
+  addKpi(kEl, saldoFinal>=0?"vg":"vr", "Saldo Previsto", FMT(saldoFinal), "Acumulado do ano", "");
+
+  // Monta tabela
+  var tbl = document.getElementById("prev-tbl"); if(!tbl) return;
+  var nMes = FX_SIGLA.map(function(s){ return s+"/"+String(anoSel).slice(2); });
+
+  // Funcao para celula de valor com cor
+  function cv(v, isNeg){
+    if(v===0) return "<td class='nr' style='opacity:.35'>&#8212;</td>";
+    return "<td class='nr'>"+FMT(Math.abs(v))+"</td>";
+  }
+  // Celula de saldo: verde positivo, vermelho negativo
+  function cSal(v, acum){
+    if(v===0) return "<td class='nr' style='opacity:.4'>&#8212;</td>";
+    var cor = v>=0 ? (acum?"#4ADE80":"#0F7A4A") : (acum?"#F87171":"#1E5A8A");
+    return "<td class='nr' style='color:"+cor+"'>"+FMT(v)+"</td>";
+  }
+
+  // Cabecalho
+  var html="<thead><tr><th style='min-width:160px'>Descricao</th>";
+  nMes.forEach(function(n){ html+="<th class='nr' style='min-width:85px'>"+n+"</th>"; });
+  html+="<th class='nr' style='min-width:90px'>Total</th></tr></thead><tbody>";
+
+  // Linha Recebido
+  html+="<tr class='prev-rec'><td>&#8593; Recebido</td>";
+  dados.forEach(function(d){ html+=cv(d.recebido,false); });
+  html+="<td class='nr'>"+FMT(totRecebido)+"</td></tr>";
+
+  // Linha A Receber
+  html+="<tr class='prev-arec'><td>&#8593; A Receber</td>";
+  dados.forEach(function(d){ html+=cv(d.aReceber,false); });
+  html+="<td class='nr'>"+FMT(totAReceber)+"</td></tr>";
+
+  // Linha Pago
+  html+="<tr class='prev-pag'><td>&#8595; Pago</td>";
+  dados.forEach(function(d){ html+=cv(d.pago,true); });
+  html+="<td class='nr'>"+FMT(totPago)+"</td></tr>";
+
+  // Linha A Pagar
+  html+="<tr class='prev-apag'><td>&#8595; A Pagar</td>";
+  dados.forEach(function(d){ html+=cv(d.aPagar,true); });
+  html+="<td class='nr'>"+FMT(totAPagar)+"</td></tr>";
+
+  // Linha Saldo do Mes
+  html+="<tr class='prev-sal'><td>Saldo do Mes</td>";
+  dados.forEach(function(d){ html+=cSal(d.saldo,false); });
+  html+=cSal(saldoFinal,false)+"</tr>";
+
+  // Linha Saldo Acumulado (soma progressiva mes a mes)
+  html+="<tr class='prev-acum'><td>Saldo Acumulado</td>";
+  var acum = 0;
+  var totAcum = 0;
+  dados.forEach(function(d){
+    acum += d.saldo;
+    totAcum = acum;
+    html+=cSal(acum,true);
+  });
+  html+=cSal(totAcum,true)+"</tr>";
+
+  tbl.innerHTML = html+"</tbody>";
+}
+
+
+function renderLanc(){
+
+  // Escolhe a função de chave de período conforme toggle Pagamento/Vencimento
+  var keyFnLanc = F.lanc.ref === "venc" ? MKEYV : MKEY;
+
+  var ano = PER_ANO_VISUAL.lanc || inferAnoVisual("lanc");
+  var arr = DATA.slice();
+  if(F.lanc.tipo!=="todos") arr = arr.filter(function(r){return r.tipo===F.lanc.tipo;});
+  if(F.lanc.cc)    arr = arr.filter(function(r){return r.cc===F.lanc.cc;});
+  if(F.lanc.grp)   arr = arr.filter(function(r){return r.grupo===F.lanc.grp;});
+  if(F.lanc.forn)  arr = arr.filter(function(r){return r.fornec===F.lanc.forn;});
+  // Filtro de período (ano + meses múltiplos) — mesmo padrão das outras views
+  arr = fPerMulti(arr, F.lanc.per, F.lanc.ref, ano);
+  if(F.lanc.busca) arr = arr.filter(function(r){
+    return (r.fornec+" "+r.descr+" "+r.grupo).toLowerCase().indexOf(F.lanc.busca)!==-1;
+  });
+
+  // ── Ordenação (clicável no cabeçalho) ──
+  // sortBy = "pag" | "venc" | "valor"
+  // sortDir = "asc" | "desc"
+  var sb = F.lanc.sortBy || "pag";
+  var sd = F.lanc.sortDir || "desc";
+  arr.sort(function(a,b){
+    var va, vb;
+    if(sb === "valor"){
+      va = a.valor; vb = b.valor;
+    } else if(sb === "venc"){
+      va = DATENUM(a.data_venc); vb = DATENUM(b.data_venc);
+    } else { // "pag"
+      va = DATENUM(a.data_pag); vb = DATENUM(b.data_pag);
+    }
+    return sd === "asc" ? va - vb : vb - va;
+  });
+
+  var PG=50, total=arr.length, pages=Math.ceil(total/PG)||1;
+  var pg = Math.min(F.lanc.pg, pages-1); F.lanc.pg=pg;
+  var slice = arr.slice(pg*PG, (pg+1)*PG);
+
+  var refLbl = F.lanc.ref === "venc" ? "Vencimento" : "Pagamento";
+
+  // Saldo líquido
+  var totEnt = sum(arr.filter(function(r){ return r.tipo==="ENTRADA"; }));
+  var totSai = sum(arr.filter(function(r){ return r.tipo==="SAIDA"; }));
+  var totLiq = totEnt - totSai;
+  var totLbl = F.lanc.tipo === "todos"
+    ? "Saldo: " + FMT(totLiq)
+    : FMT(F.lanc.tipo === "ENTRADA" ? totEnt : totSai);
+  var totCor = F.lanc.tipo === "todos"
+    ? (totLiq >= 0 ? "var(--green)" : "var(--red)")
+    : (F.lanc.tipo === "ENTRADA" ? "var(--green)" : "var(--red)");
+
+  var statEl = document.getElementById("lanc-stats");
+  if(statEl) statEl.textContent = total.toLocaleString("pt-BR")+
+    " lançamentos (ref: "+refLbl+") — mostrando "+(pg*PG+1)+"–"+Math.min((pg+1)*PG,total)+
+    " | "+totLbl;
+
+  // ── Popula select de Fornecedor dinamicamente (com os dados já filtrados) ──
+  var selForn = document.getElementById("f-lanc-forn");
+  if(selForn){
+    // Para o select, usamos a base SEM o filtro de fornecedor (para não sumir opções)
+    var arrSemForn = DATA.slice();
+    if(F.lanc.tipo!=="todos") arrSemForn = arrSemForn.filter(function(r){return r.tipo===F.lanc.tipo;});
+    if(F.lanc.cc)    arrSemForn = arrSemForn.filter(function(r){return r.cc===F.lanc.cc;});
+    if(F.lanc.grp)   arrSemForn = arrSemForn.filter(function(r){return r.grupo===F.lanc.grp;});
+    arrSemForn = fPerMulti(arrSemForn, F.lanc.per, F.lanc.ref, ano);
+    var forns = uniq(arrSemForn.map(function(x){return x.fornec;}).filter(Boolean)).sort();
+    var curF = F.lanc.forn;
+    selForn.innerHTML = "<option value=''>Todos ("+forns.length+")</option>"
+      + forns.map(function(f){ return "<option value='"+escHTML(f)+"'"+(f===curF?" selected":"")+">"+escHTML(f)+"</option>"; }).join("");
+  }
+
+  // ── Monta tabela com cabeçalhos clicáveis ──
+  function thSort(campo, label){
+    var ativo = sb === campo;
+    var seta = ativo ? (sd === "asc" ? " ↑" : " ↓") : " ↕";
+    var style = ativo
+      ? "cursor:pointer;user-select:none;color:var(--ink);font-weight:700"
+      : "cursor:pointer;user-select:none;color:var(--ink3)";
+    return "<th class='nr' style='"+style+"' onclick='toggleLancSort(\""+campo+"\")' title='Clique para ordenar'>"+label+seta+"</th>";
+  }
+
+  var tbl = document.getElementById("lanc-tbl"); if(!tbl) return;
+  tbl.innerHTML = "<thead><tr>"+
+      "<th>Tipo</th>"+
+      thSort("pag",  "Pagamento")+
+      thSort("venc", "Vencimento")+
+      "<th>Fornecedor/Cliente</th>"+
+      "<th>Descrição</th>"+
+      "<th>Grupo</th>"+
+      "<th>C. Custo</th>"+
+      thSort("valor", "Valor")+
+      "</tr></thead><tbody>"+
+    slice.map(function(r){
+      var dataPag  = FMTDATA(r.data_pag);
+      var dataVenc = FMTDATA(r.data_venc);
+      var isE = r.tipo==="ENTRADA";
+      var emAberto = !r.data_pag;
+      return "<tr>"+
+        "<td><span class='tag "+(isE?"tg":"tr")+"'>"+(isE?"Rec":"Desp")+"</span></td>"+
+        "<td class='nr' style='white-space:nowrap;font-size:11px;color:"+(emAberto?"#BBB":"inherit")+"'>"+dataPag+"</td>"+
+        "<td class='nr' style='white-space:nowrap;font-size:11px'>"+dataVenc+"</td>"+
+        "<td style='max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' title='"+escHTML(r.fornec)+"'>"+escHTML(r.fornec)+"</td>"+
+        "<td style='max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink3)' title='"+escHTML(r.descr)+"'>"+escHTML(r.descr)+"</td>"+
+        "<td style='font-size:11px'>"+escHTML(r.grupo)+"</td>"+
+        "<td style='font-size:11px'>"+escHTML(r.cc)+"</td>"+
+        "<td class='nr' style='color:"+(isE?"var(--green)":"var(--red)")+"'>"+FMT(r.valor)+"</td></tr>";
+    }).join("")+
+    "</tbody><tfoot><tr><td colspan='7'>Total filtrado</td>"+
+    "<td class='nr' style='color:"+totCor+"'>"+totLbl+"</td></tr></tfoot>";
+
+  // Paginação
+  var pgn = document.getElementById("lanc-pgn"); if(!pgn) return;
+  pgn.innerHTML = "<span class='pgn-info'>Pág. "+(pg+1)+" de "+pages+"</span>";
+  if(pg>0) pgn.innerHTML += "<button class='pgn-btn' onclick='F.lanc.pg="+(pg-1)+";renderLanc()'>&#8249;</button>";
+  var s=Math.max(0,pg-2), e=Math.min(pages,s+5);
+  for(var i=s;i<e;i++){
+    pgn.innerHTML += "<button class='pgn-btn "+(i===pg?"on":"")+"' onclick='F.lanc.pg="+i+";renderLanc()'>"+(i+1)+"</button>";
+  }
+  if(pg<pages-1) pgn.innerHTML += "<button class='pgn-btn' onclick='F.lanc.pg="+(pg+1)+";renderLanc()'>&#8250;</button>";
+}
+
+// Alterna ordenação nos Lançamentos ao clicar no cabeçalho
+function toggleLancSort(campo){
+  if(F.lanc.sortBy === campo){
+    // Mesmo campo → inverte direção
+    F.lanc.sortDir = F.lanc.sortDir === "asc" ? "desc" : "asc";
+  } else {
+    // Campo novo → assume desc (valores/datas geralmente úteis em ordem decrescente)
+    F.lanc.sortBy = campo;
+    F.lanc.sortDir = "desc";
+  }
+  F.lanc.pg = 0;
+  renderLanc();
+}
+// Foco inicial no campo de senha
+document.getElementById("pwd").focus();
+</script>
+</body>
+</html>
